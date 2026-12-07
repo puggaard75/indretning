@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.DS_Store
+# Private etager og de filer, der bygges af dem, må ikke ligge i repoet
+site/
+dist/
+# Planer med medarbejdernavne må ikke ligge i repoet
+*.json
+!tests/ondsindet-plan.json

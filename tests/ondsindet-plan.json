@@ -1,0 +1,6 @@
+{"state":{"furniture":[{"id":"x\" onmouseover=\"alert(1)","type":"bord4","x":"700\" onmouseover=\"window.pwn=1","y":500,"r":0,"seats":["e1",null,null,null]}],
+"employees":[{"id":"e1","initials":"<img src=x onerror=window.pwn=2>","name":"<script>window.pwn=3</script>","team":"t1"}],
+"teams":[{"id":"t1","name":"Evil","color":"red;background-image:url(https://evil.example/leak)"}],
+"areas":[{"id":"a1","name":"<b>x</b>","color":"#f00\" onclick=\"window.pwn=4","x":"640\"/><image href=https://evil.example/x.png","y":460,"w":300,"h":150}],
+"labels":[{"id":"l1","text":"</text><script>window.pwn=5</script>","x":800,"y":430,"size":"11px;\" onmouseover=\"window.pwn=6","color":"url(https://evil.example)"}],
+"plan":null},"background":{"src":"https://evil.example/bg.png","x":0,"y":0,"w":10,"h":10}}

@@ -1,0 +1,1656 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Indretningsplan</title>
+<style>
+/* VOICE: præcist arkitekt-værktøj, roligt og arbejdsorienteret
+   IDEA: en arkitekttegning på kalkerpapir, man flytter brikker rundt på
+   PICTURE: selve plantegningen i fuld bredde – den ER værktøjet
+   COLOUR and TYPE: papirhvid, blæk-sort, én tegnerblå accent; Georgia på tegningen som originalen, systemfont i UI
+   LAYOUT: værktøjslinje øverst, tegning fylder resten, sidepanel (bundark på mobil) */
+:root{color-scheme:light dark;--bg:#f3f2ee;--paper:#ffffff;--ink:#1b1b1a;--muted:#6a6862;--line:#dcd9d1;--acc:#1f4e8c;--accbg:#e6eef8;--danger:#a83232;--wall:#1b1b1a;--fill:#ffffff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#15171a;--paper:#1d2024;--ink:#e8e6e1;--muted:#9a978f;--line:#33373d;--acc:#7fb0ee;--accbg:#1f2d40;--danger:#ef8a8a;--wall:#dcdad4;--fill:#24282d}}
+:root[data-theme=dark]{--bg:#15171a;--paper:#1d2024;--ink:#e8e6e1;--muted:#9a978f;--line:#33373d;--acc:#7fb0ee;--accbg:#1f2d40;--danger:#ef8a8a;--wall:#dcdad4;--fill:#24282d}
+@supports (color: light-dark(white, black)){:root{color-scheme:light dark;--bg:light-dark(#f3f2ee,#15171a);--paper:light-dark(#ffffff,#1d2024);--ink:light-dark(#1b1b1a,#e8e6e1);--muted:light-dark(#6a6862,#9a978f);--line:light-dark(#dcd9d1,#33373d);--acc:light-dark(#1f4e8c,#7fb0ee);--accbg:light-dark(#e6eef8,#1f2d40);--danger:light-dark(#a83232,#ef8a8a);--wall:light-dark(#1b1b1a,#dcdad4);--fill:light-dark(#ffffff,#24282d)}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{font-size:14px;min-height:36px;padding:6px 11px;border:1px solid var(--line);background:var(--paper);border-radius:7px;cursor:pointer}
+button:hover{border-color:var(--muted)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--paper)}button.dng{color:var(--danger)}button.on{background:var(--accbg);border-color:var(--acc);color:var(--acc)}
+button:disabled{opacity:.4;cursor:default}
+input,select,textarea{font-size:16px;padding:7px 9px;border:1px solid var(--line);border-radius:7px;background:var(--paper);width:100%}
+.hidden{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="nojs" style="position:fixed;inset:0;z-index:999;background:#f3f2ee;color:#1b1b1a;display:flex;align-items:center;justify-content:center;padding:24px;font:16px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">
+ <div style="max-width:560px;background:#fff;border:1px solid #dcd9d1;border-radius:12px;padding:24px">
+  <h2 style="font:600 22px/1.2 Georgia,serif;margin:0 0 10px">Indretningsplanen kan ikke køre i denne visning</h2>
+  <p style="margin:0 0 10px">Filen vises som en forhåndsvisning, fx i Filer-appen på iPad eller i en mail-app. Her er JavaScript slået fra, så tegningen og knapperne virker ikke.</p>
+  <p style="margin:0 0 10px"><b>På pc:</b> gem filen, og dobbeltklik på den, så den åbner i Edge eller Chrome.</p>
+  <p style="margin:0"><b>På iPad:</b> åbn indretningsplanen fra en webadresse i Safari, fx fra intranettet. En fil åbnet direkte fra Filer-appen kan ikke køre på iPad.</p>
+ </div>
+</div>
+<script>document.getElementById('nojs').remove();</script>
+<style>
+header{display:flex;align-items:center;gap:6px;padding:8px 12px;background:var(--paper);border-bottom:1px solid var(--line);flex-wrap:wrap}
+header h1{font:600 16px/1.2 Georgia,"Times New Roman",serif;margin:0 10px 0 0}
+header .stats{font-size:13px;color:var(--muted);margin-left:auto;white-space:nowrap}
+.grp{display:flex;gap:4px}
+#panelBtn{display:none}
+header .small{font-size:12.5px;color:var(--muted);white-space:nowrap}
+#saveState.dirty{color:var(--danger)}
+#saveState{max-width:260px;overflow:hidden;text-overflow:ellipsis}
+.btnlike{display:inline-flex;align-items:center;font-size:14px;min-height:36px;padding:6px 11px;border:1px solid var(--line);background:var(--paper);border-radius:7px;cursor:pointer}
+.btnlike:hover{border-color:var(--muted)}.btnlike:focus-within{outline:2px solid var(--acc)}
+#addbar{top:10px;display:grid;grid-template-columns:repeat(3,auto);gap:5px;padding:10px}
+#addbar .t{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted)}
+#addbar button{text-align:left;font-size:13px}
+@media(max-width:600px){#addbar{grid-template-columns:repeat(2,minmax(0,1fr));width:calc(100% - 20px)}}
+@media(max-width:820px){#panelBtn{display:inline-block}header h1{font-size:14px}header .stats{width:100%;margin:0;order:9}}
+</style>
+<header>
+  <button id="panelBtn" aria-label="Vis panel">☰ Panel</button>
+  <h1 id="planTitle"></h1>
+  <div class="grp"><button id="addBtn" class="pri">+ Skrivebord</button><button id="areaBtn">+ Område</button><button id="textBtn" title="Tilføj en tekst, der kan placeres frit på tegningen">+ Tekst</button></div>
+  <div class="grp"><button id="saveBtn" title="Gem planen i en fil (Ctrl+S)">Gem</button><button id="saveAsBtn" title="Gem planen i en ny fil (Ctrl+Shift+S)">Gem som…</button><button id="openBtn" title="Åbn en gemt plan (Ctrl+O)">Åbn…</button></div>
+  <span class="small" id="saveState"></span>
+  <div class="grp"><button id="pdfTop" title="Eksportér planen som PDF">PDF</button><button id="jsonTop" class="hidden">⤓ Eksportér</button><input type="file" id="jsonTopIn" accept=".json,application/json,text/plain" hidden></div>
+  <div class="grp"><button id="undoBtn" title="Fortryd (Ctrl+Z)">↶ Fortryd</button><button id="redoBtn" title="Gentag (Ctrl+Y)">↷</button></div>
+  <div class="grp"><button id="fitBtn">Tilpas</button><button id="zoomIn" aria-label="Zoom ind">+</button><button id="zoomOut" aria-label="Zoom ud">−</button></div>
+  <div class="grp"><button id="gridBtn">Gitter</button><button id="snapBtn" class="on">Snap</button></div>
+  <div class="grp"><button id="helpBtn" title="Vejledning (?)">? Vejledning</button></div>
+  <span class="stats" id="stats"></span>
+</header>
+
+<style>
+main{flex:1;display:flex;min-height:0}
+#stage{flex:1;position:relative;background:var(--bg)}
+#plan{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+#plan .paper{fill:var(--paper)}
+#plan .gmin{stroke:var(--line);stroke-width:.4}#plan .gmaj{stroke:var(--line);stroke-width:.9}
+#plan .wall{stroke:var(--wall);stroke-width:1.7;fill:none;stroke-linecap:square}
+#plan .thin{stroke:var(--wall);stroke-width:.8;fill:none}
+#plan .col{fill:var(--fill);stroke:var(--wall);stroke-width:.8}
+#plan .door{stroke:var(--wall);stroke-width:.7;fill:none}
+#plan .lbl{font:11px Georgia,"Times New Roman",serif;fill:var(--ink)}
+#plan .lbl2{font:12px -apple-system,Arial,sans-serif;fill:var(--ink)}
+#plan .cnt{font:600 10px -apple-system,Arial,sans-serif;fill:var(--acc)}
+#plan .cnt.full{fill:var(--muted)}
+#plan .desk{fill:var(--fill);stroke:var(--wall);stroke-width:1}
+#plan .dl{stroke:var(--wall);stroke-width:.7;fill:none}
+#plan .chair{fill:var(--fill);stroke:var(--wall);stroke-width:.9}
+#plan .plant{fill:none;stroke:var(--wall);stroke-width:.6}
+#plan .fhit,#plan .hit{fill:rgba(0,0,0,0)}
+#plan .f{cursor:move}
+#plan .selbox{fill:var(--accbg);fill-opacity:.55;stroke:var(--acc);stroke-width:1.2;stroke-dasharray:4 3}
+#plan .sel .desk{stroke:var(--acc);stroke-width:1.6}
+#plan .seat{cursor:pointer}
+#plan .target .chair{stroke:var(--acc);stroke-width:1.8;stroke-dasharray:2.5 1.5}
+#plan .seat.hov .chair{fill:var(--accbg);stroke:var(--acc);stroke-width:2}
+#plan .badge{stroke:var(--paper);stroke-width:1.2}
+#plan .ini{font:700 8.5px -apple-system,Arial,sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+#plan .area{pointer-events:none}
+#plan .alabel{cursor:move}#plan .ahandle{cursor:nwse-resize}
+#plan .utxt{cursor:move}#plan .utxt text{font-family:Georgia,'Times New Roman',serif;pointer-events:none}#plan .utxt.sel rect{stroke:var(--acc);stroke-width:1;stroke-dasharray:4 3}
+#plan .alt{font:600 9.5px -apple-system,Arial,sans-serif;fill:#fff;pointer-events:none}
+#plan.drawing{cursor:crosshair}
+#plan .zone{fill:var(--acc);fill-opacity:.05;stroke:var(--acc);stroke-opacity:.5;stroke-width:.8;stroke-dasharray:5 4;pointer-events:none}
+.float{position:absolute;left:50%;transform:translateX(-50%);top:10px;display:flex;gap:4px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:5px 6px;box-shadow:0 4px 18px rgba(0,0,0,.12);z-index:5;max-width:calc(100% - 20px);flex-wrap:wrap;justify-content:center}
+.float b{font-size:13px;padding:0 6px}
+#armbar{background:var(--accbg);border-color:var(--acc);font-size:14px;padding:6px 6px 6px 12px}
+#hint{position:absolute;left:10px;bottom:10px;font-size:12px;color:var(--muted);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:6px 10px;max-width:min(520px,calc(100% - 20px))}
+</style>
+<main>
+<div id="stage">
+  <svg id="plan" xmlns="http://www.w3.org/2000/svg" viewBox="225 395 1570 540" preserveAspectRatio="xMidYMid meet">
+    <defs>
+      <pattern id="gp" width="30.8" height="30.8" patternUnits="userSpaceOnUse" x="0" y="0">
+        <path class="gmin" d="M15.4 0V30.8M0 15.4H30.8"/><path class="gmaj" d="M0 0V30.8M0 0H30.8"/>
+      </pattern>
+    </defs>
+    <rect class="paper" x="-2000" y="-2000" width="6000" height="5000"/>
+    <image id="bgImg" class="hidden" preserveAspectRatio="none" x="0" y="0" width="1" height="1"/>
+    <rect id="grid" class="hidden" x="-2000" y="-2000" width="9000" height="7000" fill="url(#gp)"/>
+    <g id="fixed"></g>
+    <g id="zonesG"></g>
+    <g id="furn"></g>
+    <g id="areaTop"></g>
+    <g id="txtG"></g>
+    <g id="selTop"></g>
+    <rect id="drawPrev" class="hidden" x="0" y="0" width="0" height="0" rx="5" fill="#2f6fd6" fill-opacity=".15" stroke="#2f6fd6" stroke-width="1.5" stroke-dasharray="6 3"/>
+  </svg>
+  <div id="selbar" class="float hidden">
+    <b id="selName"></b>
+    <button data-a="rl" title="Rotér mod uret (Shift+R)">↺ 90°</button>
+    <button data-a="rr" title="Rotér med uret (R)">↻ 90°</button>
+    <button data-a="r15">↻ 15°</button>
+    <button data-a="split2" title="Opdel i to borde med 2 pladser">Opdel i 2×2</button>
+    <button data-a="split1" title="Opdel i enkeltborde">Opdel i enkeltborde</button>
+    <button data-a="group" class="pri" title="Saml de valgte møbler i en klynge (Ctrl+G)">Saml i klynge</button>
+    <button data-a="ungroup" title="Opløs klyngen (Ctrl+Shift+G)">Opløs klynge</button>
+    <button data-a="multi" title="Tryk på flere møbler for at vælge dem (eller hold Shift)">Vælg flere</button>
+    <button data-a="dup" title="Ctrl+D">Duplikér</button>
+    <button data-a="del" class="dng" title="Delete">Slet</button>
+  </div>
+  <div id="addbar" class="float hidden"><div class="t"><span>Vælg hvad du vil tilføje – det lægges midt i visningen</span><button id="addClose" class="x" aria-label="Luk">×</button></div><div id="addList" style="display:contents"></div></div>
+  <div id="drawbar" class="float hidden" style="background:var(--accbg);border-color:var(--acc);font-size:14px;padding:6px 6px 6px 12px"><span>Træk et rektangel hen over de borde, der skal høre til området</span><button id="drawCancel">Annuller</button></div>
+  <div id="armbar" class="float hidden"><span>Tryk på en ledig stol for at placere <b id="armName"></b></span><button id="armCancel">Annuller</button></div>
+  <div id="hint">Træk møbler for at flytte dem · Shift+klik vælger flere · tryk på en stol for at skrive initialer · træk i baggrunden for at panorere · knib eller scroll for at zoome</div>
+</div>
+
+<style>
+#panel{width:340px;flex:none;background:var(--paper);border-left:1px solid var(--line);overflow-y:auto;overscroll-behavior:contain}
+#panel details{border-bottom:1px solid var(--line);padding:0 14px}
+#panel summary{font:600 15px/1 Georgia,serif;padding:15px 0;cursor:pointer;list-style:none;display:flex;justify-content:space-between}
+#panel summary::after{content:"+";color:var(--muted)}#panel details[open] summary::after{content:"−"}
+#panel .body{padding-bottom:14px;display:grid;gap:8px}
+.row{display:flex;gap:6px;align-items:center}
+.row>*{flex:1}.row>button{flex:none}
+.small{font-size:12.5px;color:var(--muted)}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.emp{display:flex;align-items:center;gap:8px;padding:6px 6px;border-radius:7px;cursor:pointer;border:1px solid transparent}
+.emp:hover{background:var(--bg)}.emp.armed{background:var(--accbg);border-color:var(--acc)}
+.handle{touch-action:none;cursor:grab;color:var(--muted);font-size:18px;padding:2px 4px;line-height:1}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.emp .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.emp .where{font-size:12px;color:var(--muted);white-space:nowrap}
+.emp .where.free{color:var(--danger)}
+.x{min-height:28px;padding:2px 8px;border:none;background:none;color:var(--muted)}
+.pal{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pal button{text-align:left;font-size:13px}
+.zrow{display:grid;gap:3px}
+.zbar{height:6px;background:var(--bg);border-radius:3px;overflow:hidden}.zbar i{display:block;height:100%;background:var(--acc)}
+.team{display:flex;gap:6px;align-items:center}.team input[type=color]{width:40px;height:36px;padding:2px;flex:none}
+.scn{display:flex;gap:6px;align-items:center;font-size:14px}.scn span{flex:1}
+@media(max-width:820px){
+ #panel{position:fixed;left:0;right:0;bottom:0;width:auto;height:58vh;border-left:none;border-top:1px solid var(--line);border-radius:14px 14px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.18);transform:translateY(105%);transition:transform .22s;z-index:20}
+ #panel.open{transform:none}
+ #hint{display:none}
+}
+</style>
+<aside id="panel">
+  <details open>
+    <summary>Medarbejdere</summary>
+    <div class="body">
+      <div class="row"><input id="eIni" placeholder="Initialer" maxlength="4" style="max-width:96px"><input id="eName" placeholder="Navn (valgfrit)"></div>
+      <div class="row"><select id="eTeam"></select><button id="eAdd" class="pri">Tilføj</button></div>
+      <label class="small row" style="gap:6px"><input type="checkbox" id="onlyFree" style="width:auto;flex:none"> Vis kun uplacerede</label>
+      <ul class="list" id="empList"></ul>
+      <p class="small" id="empEmpty">Ingen medarbejdere endnu. Tilføj dem her, eller tryk direkte på en stol og skriv initialer.</p>
+      <p class="small">Træk ⠿ hen på en stol – eller tryk på en medarbejder og derefter på en ledig stol.</p>
+      <details style="border:none;padding:0"><summary class="small" style="font:13px sans-serif;padding:4px 0">Indsæt en hel liste</summary>
+        <div class="body" style="padding-top:6px">
+          <textarea id="bulk" rows="5" placeholder="Én pr. linje: initialer; navn; team&#10;KS; Karen Sørensen; Jura&#10;MJ; Mads Jensen"></textarea>
+          <button id="bulkBtn">Indsæt</button>
+        </div>
+      </details>
+    </div>
+  </details>
+  <details open>
+    <summary>Områder</summary>
+    <div class="body"><button id="areaAdd" class="pri">+ Nyt område</button><label class="small row" style="gap:6px"><input type="checkbox" id="showZones" checked style="width:auto;flex:none"> Vis områderne på tegningen</label><div id="zoneList" style="display:grid;gap:12px"></div><p class="small" style="margin:0">Tryk på et områdes navneskilt for at vælge det. Træk i skiltet for at flytte området og i hjørnet nederst til højre for at ændre størrelsen.</p></div>
+  </details>
+  <details>
+    <summary>Møbler</summary>
+    <div class="body"><p class="small">Tryk for at tilføje midt i visningen.</p><div class="pal" id="palette"></div></div>
+  </details>
+  <details>
+    <summary>Teams og farver</summary>
+    <div class="body"><div id="teamList" style="display:grid;gap:6px"></div><button id="teamAdd">+ Nyt team</button></div>
+  </details>
+  <details>
+    <summary>Scenarier</summary>
+    <div class="body">
+      <div class="row"><input id="scnName" placeholder="Fx Forslag A"><button id="scnSave" class="pri">Gem</button></div>
+      <div id="scnList" style="display:grid;gap:4px"></div>
+      <p class="small">Scenarier gemmes sammen med planen, næste gang du trykker Gem.</p>
+    </div>
+  </details>
+  <details id="gpSec">
+    <summary>Grundplan</summary>
+    <div class="body">
+      <button id="newPlanBtn" class="pri">Ny grundplan fra billede…</button>
+      <div id="bgCtl" class="hidden" style="display:grid;gap:8px">
+        <label class="small">Baggrundsbillede, synlighed<input type="range" id="bgOp" min="0" max="100" style="padding:0"></label>
+        <label class="small">Billedets bredde i meter<input type="number" id="bgW" min="1" step="0.1"></label>
+        <div class="row"><button id="bgMove">Flyt baggrund</button><button id="bgDel" class="dng">Fjern baggrund</button></div>
+      </div>
+      <button id="resetPlanBtn">Gendan den oprindelige tegning</button>
+      <p class="small" style="margin:0">Upload et foto, et skærmbillede eller en scanning af en plantegning. Claude tegner vægge, borde og områder op, og billedet kan ligge som baggrund, så du kan rette til.</p>
+    </div>
+  </details>
+  <details>
+    <summary>Eksport og deling</summary>
+    <div class="body">
+      <button id="pdfBtn" class="pri">Eksportér som PDF</button>
+      <button id="pngBtn">Gem som billede (PNG)</button>
+      <button id="jsonBtn" class="hidden">Eksportér plan (JSON)</button>
+      <label class="small hidden">Importér plan (JSON)<input type="file" id="jsonIn" accept=".json,application/json,text/plain"></label>
+      <button id="resetBtn" class="dng">Nulstil til den oprindelige tegning</button>
+      <button id="wipeBtn" class="dng">Ryd data i denne browser</button>
+      <p class="small" style="margin:0">Siden sender ingen data ud af browseren. Planen ligger kun i de filer, du selv gemmer, og i en midlertidig kopi i browseren. Brug “Ryd data i denne browser” på en delt computer.</p>
+    </div>
+  </details>
+</aside>
+</main>
+
+<style>
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.38);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.card{background:var(--paper);border-radius:12px;padding:18px;width:min(400px,100%);display:grid;gap:10px;box-shadow:0 10px 40px rgba(0,0,0,.25);max-height:90vh;overflow:auto}
+.card h3{margin:0;font:600 18px Georgia,serif}
+.card label{display:grid;gap:4px;font-size:13px;color:var(--muted)}
+.card img{width:100%;border:1px solid var(--line);border-radius:6px}
+.card label.row{display:flex;align-items:center}.card label.row input{width:auto;min-height:0}
+#npPrev{max-height:160px;object-fit:contain;background:#fff}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:9px 16px;border-radius:8px;font-size:14px;z-index:60}
+</style>
+<div id="modal" class="modal hidden"><div class="card">
+  <h3 id="mTitle">Plads</h3>
+  <label>Initialer<input id="mIni" maxlength="4" list="dl" autocomplete="off" autocapitalize="characters"></label>
+  <label>Navn (valgfrit)<input id="mName" autocomplete="off"></label>
+  <label>Team<select id="mTeam"></select></label>
+  <div class="row" style="margin-top:4px"><button id="mClear" class="dng" style="flex:none">Ryd plads</button><span></span><button id="mCancel" style="flex:none">Annuller</button><button id="mSave" class="pri" style="flex:none">Gem</button></div>
+</div></div>
+<datalist id="dl"></datalist>
+<div id="txtM" class="modal hidden"><div class="card">
+  <h3 id="tTitle">Tekst</h3>
+  <label>Tekst<input id="tText" autocomplete="off" placeholder="Fx Team Nord"></label>
+  <label>Størrelse<select id="tSize"><option value="11">Lille (som tegningen)</option><option value="15">Mellem</option><option value="22">Stor</option><option value="32">Overskrift</option></select></label>
+  <label>Farve<div id="tSw" style="display:flex;gap:6px;flex-wrap:wrap"></div></label>
+  <label class="row small" style="gap:8px;color:var(--ink)"><input type="checkbox" id="tBold" style="width:auto;flex:none"> Fed skrift</label>
+  <div class="row" style="margin-top:4px"><button id="tDel" class="dng" style="flex:none">Slet tekst</button><span></span><button id="tCancel" style="flex:none">Annuller</button><button id="tSave" class="pri" style="flex:none">Gem</button></div>
+</div></div>
+<div id="areaM" class="modal hidden"><div class="card">
+  <h3 id="aTitle">Område</h3>
+  <label>Navn<input id="aName" autocomplete="off" placeholder="Fx Jura"></label>
+  <label>Farve<div id="aSw" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"></div></label>
+  <div class="row" style="margin-top:4px"><button id="aDel" class="dng" style="flex:none">Slet område</button><span></span><button id="aCancel" style="flex:none">Annuller</button><button id="aSave" class="pri" style="flex:none">Gem</button></div>
+</div></div>
+<div id="confirmM" class="modal hidden"><div class="card"><h3 id="cTitle"></h3><p id="cText" style="margin:0"></p><div class="row"><span></span><button id="cNo" style="flex:none">Annuller</button><button id="cYes" class="pri" style="flex:none">OK</button></div></div></div>
+<div id="outM" class="modal hidden"><div class="card"><h3 id="oTitle"></h3><p class="small" id="oText" style="margin:0"></p><div id="oBody"></div><div class="row"><span></span><button id="oCopy" class="hidden" style="flex:none">Kopiér</button><button id="oClose" style="flex:none">Luk</button></div></div></div>
+
+<style>
+#help{position:fixed;inset:0;z-index:80;background:var(--bg);display:flex;flex-direction:column}
+#help .hbar{display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--paper);border-bottom:1px solid var(--line)}
+#help .hbar h2{font:600 18px Georgia,serif;margin:0;flex:1}
+#help .hwrap{flex:1;display:grid;grid-template-columns:240px minmax(0,1fr);min-height:0}
+#help nav{border-right:1px solid var(--line);background:var(--paper);overflow-y:auto;padding:14px 10px}
+#help nav p{font-size:12.5px;color:var(--muted);margin:0 8px 8px}
+#help nav ol{margin:0;padding:0;list-style:none;counter-reset:t}
+#help nav button{display:block;width:100%;text-align:left;border:none;background:none;min-height:34px;padding:6px 8px;font-size:14px;border-radius:6px}
+#help nav button:hover,#help nav button.cur{background:var(--accbg);color:var(--acc)}
+#help article{overflow-y:auto;padding:24px clamp(16px,4vw,56px) 80px;scroll-behavior:smooth}
+#help article>div{max-width:720px}
+#help h3{font:600 24px/1.2 Georgia,serif;margin:36px 0 10px;scroll-margin-top:12px}
+#help h3:first-child{margin-top:0}
+#help h4{font-size:15.5px;margin:20px 0 6px}
+#help p,#help li{font-size:15.5px;line-height:1.55}
+#help table{border-collapse:collapse;width:100%;font-size:14.5px;margin:8px 0 4px}
+#help th,#help td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+#help th{font-size:13px;color:var(--muted);font-weight:600}
+#help kbd,#help code{font:13px ui-monospace,Menlo,Consolas,monospace;background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:1px 5px;white-space:nowrap}
+#help pre{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:10px;font-size:13px;overflow-x:auto}
+#help .lead{font-size:17px;color:var(--muted)}
+#help .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:10px 0}
+#help .card2{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px;display:grid;gap:6px;justify-items:center;text-align:center}
+#help .card2 b{font-size:14px}#help .card2 span{font-size:12.5px;color:var(--muted)}#help .card2 button{font-size:12.5px;min-height:32px;padding:4px 10px}
+.ico{display:block;overflow:visible}.ico .desk{fill:var(--fill);stroke:var(--wall);stroke-width:1}.ico .dl{stroke:var(--wall);stroke-width:.7;fill:none}.ico .chair{fill:var(--fill);stroke:var(--wall);stroke-width:.9}.ico .plant{fill:none;stroke:var(--wall);stroke-width:.6}
+.ico .badge{stroke:var(--paper);stroke-width:1.2}.ico .ini{font:700 8.5px -apple-system,Arial,sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central}
+#help .flow{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px;margin:10px 0}
+#help .flow .arr{font-size:22px;color:var(--muted)}#help .flow figure{margin:0;display:grid;gap:4px;justify-items:center}#help .flow figcaption{font-size:12.5px;color:var(--muted)}
+#help .try{font-size:12.5px;min-height:28px;padding:2px 9px;margin-left:6px;color:var(--acc);border-color:var(--acc);background:none;white-space:nowrap}
+#help mark{background:#fff1a8;color:inherit;border-radius:2px}
+.pulse{animation:pulse 1.1s ease-in-out 3;position:relative;z-index:30}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(31,78,140,0)}50%{box-shadow:0 0 0 6px rgba(31,78,140,.45)}}
+#help .k{display:inline-block;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:0 7px;font-size:13.5px;white-space:nowrap}
+@media(max-width:820px){#help .hwrap{grid-template-columns:1fr;grid-template-rows:auto 1fr}#help nav{border-right:none;border-bottom:1px solid var(--line);max-height:34vh;padding:8px}#help nav ol{display:flex;flex-wrap:wrap;gap:2px}#help nav button{width:auto;font-size:13px;min-height:32px}#help nav p{display:none}}
+</style>
+<div id="help" class="hidden" role="dialog" aria-label="Vejledning">
+ <div class="hbar"><h2>Vejledning</h2><button id="helpWin" title="Åbn vejledningen i sit eget vindue eller faneblad">⧉ Åbn i eget vindue</button><button id="helpClose" class="pri">Tilbage til planen</button></div>
+ <div class="hwrap">
+  <nav><input id="helpQ" type="search" placeholder="Søg i vejledningen" aria-label="Søg i vejledningen" style="margin-bottom:10px"><p>Indhold</p><ol id="helpToc"></ol><p id="helpNone" class="hidden" style="margin-top:8px">Ingen afsnit matcher.</p></nav>
+  <article id="helpBody"><div>
+   <h3 id="h-intro">1. Introduktion</h3>
+   <p class="lead">Indretningsplanen er en tro kopi af plantegningen for <span class="siteName"></span>, hvor du kan flytte borde, placere medarbejdere og farvelægge områder.</p>
+   <p>Vægge, rum og trapper ligger fast. Alle møbler kan flyttes.</p>
+   <p>Skærmen har tre dele:</p>
+   <ul><li><b>Værktøjslinjen</b> øverst med knapper til at tilføje, gemme, eksportere, fortryde og zoome.</li>
+   <li><b>Tegningen</b> i midten, hvor du flytter borde og placerer medarbejdere.</li>
+   <li><b>Panelet</b> til højre med medarbejdere, områder, møbler, teams, scenarier og eksport. På mobil åbnes det med <span class="k">☰ Panel</span>.</li></ul>
+   <p>Øverst til højre ser du status, fx “31 pladser · 12 besat · 19 ledige · 2 uplacerede”.</p>
+
+   <h3 id="h-start">2. Kom godt i gang</h3>
+   <h4>Navigér på tegningen</h4>
+   <ul><li><b>Panorér:</b> træk i et tomt sted på tegningen.</li>
+   <li><b>Zoom:</b> scroll med musehjulet, knib med to fingre, eller brug <span class="k">+</span> og <span class="k">−</span>.</li>
+   <li><b>Tilpas:</b> viser hele etagen igen.</li></ul>
+   <h4>Værktøjslinjen</h4>
+   <table><thead><tr><th>Knap</th><th>Hvad den gør</th></tr></thead><tbody>
+   <tr><td><span class="k">+ Skrivebord</span><button class="try" data-show="addBtn">Vis</button></td><td>Menu med alle møbeltyper. Møblet lægges midt i visningen</td></tr>
+   <tr><td><span class="k">+ Område</span><button class="try" data-show="areaBtn">Vis</button></td><td>Tegn et nyt farvet område</td></tr>
+   <tr><td><span class="k">+ Tekst</span><button class="try" data-show="textBtn">Vis</button></td><td>Tilføj en tekst, fx “Team Nord”, som kan placeres frit på tegningen</td></tr>
+   <tr><td><span class="k">Gem</span><button class="try" data-show="saveBtn">Vis</button></td><td>Gemmer planen i en fil på computeren. Første gang vælger du mappe og filnavn</td></tr>
+   <tr><td><span class="k">Gem som…</span><button class="try" data-show="saveAsBtn">Vis</button></td><td>Gemmer planen i en ny fil, fx en kopi til et nyt forslag</td></tr>
+   <tr><td><span class="k">Åbn…</span><button class="try" data-show="openBtn">Vis</button></td><td>Åbner en gemt plan</td></tr>
+   <tr><td><span class="k">PDF</span><button class="try" data-show="pdfTop">Vis</button></td><td>Plantegning og placeringsoversigt som PDF</td></tr>
+   <tr><td><span class="k">↶ Fortryd</span> <span class="k">↷</span><button class="try" data-show="undoBtn">Vis</button></td><td>Fortryd eller gentag (op til 150 trin)</td></tr>
+   <tr><td><span class="k">Gitter</span><button class="try" data-show="gridBtn">Vis</button></td><td>Tern på 1 m med hjælpelinjer for hver 0,5 m</td></tr>
+   <tr><td><span class="k">Snap</span><button class="try" data-show="snapBtn">Vis</button></td><td>Når den er blå, lægger møbler og områder sig på et net af 10 cm</td></tr>
+   </tbody></table>
+
+   <h3 id="h-mob">3. Møbler og skriveborde</h3>
+   <h4>Tilføj et skrivebord</h4>
+   <ol><li>Tryk <span class="k">+ Skrivebord</span>.</li><li>Vælg en møbeltype. Den lægges midt i visningen og er valgt.</li><li>Træk den på plads.</li></ol>
+   <h4>Møbeltyper</h4>
+   <p>Tryk <b>Tilføj</b> for at lægge møblet midt på planen.</p>
+   <div class="cards" id="helpTypes"></div>
+   <p>Kun stole ved skriveborde tæller som pladser og kan få initialer.</p>
+   <h4>Flyt, rotér, kopiér og slet</h4>
+   <ul><li><b>Flyt:</b> træk i bordet. Stole og initialer følger med.</li>
+   <li><b>Vælg:</b> tryk én gang på bordet. En bjælke giver <span class="k">↺ 90°</span> <span class="k">↻ 90°</span> <span class="k">↻ 15°</span> <span class="k">Duplikér</span> <span class="k">Slet</span>.</li>
+   <li><b>Rotér frit:</b> træk i det runde håndtag over det valgte bord. Med Snap slået til drejer det i trin på 15°.</li>
+   <li><b>Slet:</b> medarbejdere ved bordet bliver stående som uplacerede.</li>
+   <li><b>Nulstil:</b> under Eksport og deling sættes alle møbler tilbage som på tegningen. Medarbejdere og teams beholdes.</li></ul>
+
+   <div class="flow" id="helpRot"></div>
+   <h4>Opdel en klynge</h4>
+   <p>Vælg et bord med flere pladser, og tryk:</p>
+   <ul><li><span class="k">Opdel i 2×2</span> – en 4-mands ø bliver til to borde med 2 pladser.</li>
+   <li><span class="k">Opdel i enkeltborde</span> – bordet bliver til enkeltborde med én plads hver.</li></ul>
+   <div class="flow" id="helpSplit"></div>
+   <p>Bordene bliver liggende, hvor de var, og initialerne følger med til deres plads.</p>
+   <h4>Saml borde i en klynge</h4>
+   <div class="flow" id="helpGroup"></div>
+   <ol><li>Vælg flere borde: hold <kbd>Shift</kbd> og klik, eller tryk <span class="k">Vælg flere</span> og tryk på bordene (nemmest på mobil).</li>
+   <li>Tryk <span class="k">Saml i klynge</span> (eller <kbd>Ctrl</kbd>+<kbd>G</kbd>).</li></ol>
+   <p>En klynge flyttes, roteres, duplikeres og slettes samlet. Tryk på et bord i klyngen for at vælge hele klyngen. <span class="k">Opløs klynge</span> (eller <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd>) gør bordene selvstændige igen.</p>
+
+   <h3 id="h-emp">4. Medarbejdere og initialer</h3>
+   <h4>Skriv initialer direkte</h4>
+   <ol><li>Tryk på en stol.</li><li>Skriv initialer (op til 4 tegn), og eventuelt navn og team.</li><li>Tryk <span class="k">Gem</span> eller <kbd>Enter</kbd>.</li></ol>
+   <div class="flow" id="helpSeat"></div>
+   <p>Findes initialerne allerede, flyttes medarbejderen til den nye plads.</p>
+   <h4>Placér fra listen</h4>
+   <ul><li><b>Træk og slip:</b> tag fat i ⠿ og slip på en stol.</li>
+   <li><b>Tryk og tryk:</b> tryk på medarbejderen og derefter på en ledig stol (blå stiplet kant). Nemmest på mobil.</li></ul>
+   <p>Sæt flueben i <b>Vis kun uplacerede</b> for at se, hvem der mangler en plads.</p>
+   <h4>Tilføj mange på én gang</h4>
+   <p>Under <b>Indsæt en hel liste</b>, én pr. linje:<button class="try" data-show="bulk">Vis</button></p>
+   <pre>KS; Karen Sørensen; Jura
+MJ; Mads Jensen; Team A</pre>
+   <p>Findes teamet ikke, oprettes det.</p>
+   <h4>Ryd eller slet</h4>
+   <ul><li><b>Ryd plads:</b> tryk på stolen og vælg Ryd plads. Medarbejderen bliver i listen.</li><li><b>Slet:</b> tryk × i listen.</li></ul>
+
+   <h3 id="h-team">5. Teams og farver</h3>
+   <p>Teams bestemmer farven på initialerne. Ret navn og farve under <b>Teams og farver</b>, og opret nye med <span class="k">+ Nyt team</span><button class="try" data-show="teamAdd">Vis</button>. Teams farver initialerne, områder farver gulvet.</p>
+
+   <h3 id="h-area">6. Områder</h3>
+   <p>Et område er en farvet markering af en samling borde, fx “Jura” i blå, med en tæller for besatte og samlede pladser.</p>
+   <div class="flow" id="helpArea"></div>
+   <h4>Opret et område</h4>
+   <ol><li>Tryk <span class="k">+ Område</span>.</li><li>Træk et rektangel hen over bordene.</li><li>Skriv et navn, og vælg farve.</li><li>Tryk <span class="k">Gem</span>.</li></ol>
+   <h4>Ret et område</h4>
+   <ul><li><b>Flyt:</b> træk i navneskiltet øverst til venstre i området.</li>
+   <li><b>Størrelse:</b> tryk på skiltet, og træk i firkanten nederst til højre.</li>
+   <li><b>Omdøb, farve, slet:</b> tryk på skiltet, eller brug panelet under Områder.</li></ul>
+   <p>Skiltet viser fx “Jura 6/8” og opdateres løbende. Hedder et område det samme som et team, foreslås teamet, når du skriver initialer i området. Fjern fluebenet <b>Vis områderne på tegningen</b> for at se den rene tegning.</p>
+
+   <h4>Tekster på tegningen</h4>
+   <p>Med <span class="k">+ Tekst</span><button class="try" data-show="textBtn">Vis</button> kan du sætte en tekst hvor som helst på tegningen, fx “Team Nord”, “Kantine” eller “Vindue”.</p>
+   <ul><li>Skriv teksten, og vælg størrelse, farve og evt. fed skrift. Teksten lægges midt i visningen.</li>
+   <li><b>Flyt:</b> træk i teksten.</li>
+   <li><b>Ret eller slet:</b> tryk på teksten.</li></ul>
+   <p>Teksterne kommer med, når du gemmer, og i PDF og billede.</p>
+
+   <h3 id="h-save">7. Gem, scenarier og eksport</h3>
+   <p class="lead">Planen gemmes i en fil på din computer, ligesom et Word-dokument.</p>
+   <h4>Gem og åbn</h4>
+   <ol><li>Tryk <span class="k">Gem</span> (eller <kbd>Ctrl</kbd>+<kbd>S</kbd>). Første gang åbner Stifinder, hvor du vælger mappe og filnavn, fx på et fællesdrev.</li>
+   <li>Næste gang du trykker <span class="k">Gem</span>, gemmes der direkte i samme fil uden at spørge.</li>
+   <li><span class="k">Gem som…</span> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>) gemmer i en ny fil, fx “Forslag B”.</li>
+   <li><span class="k">Åbn…</span> (<kbd>Ctrl</kbd>+<kbd>O</kbd>) åbner en gemt plan. Derefter gemmer <span class="k">Gem</span> tilbage i den fil.</li></ol>
+   <table><thead><tr><th>Status ved Gem</th><th>Betydning</th></tr></thead><tbody>
+   <tr><td>Ændringer ikke gemt (rød)</td><td>Der er ændringer, som ikke er gemt i filen. Tryk Gem</td></tr>
+   <tr><td>Gemt i fil i dag 18.07</td><td>Alt er gemt. Hold musen over teksten for at se filnavnet</td></tr></tbody></table>
+   <p>Ændringer huskes også midlertidigt i browseren, men kun filen er en sikker kopi. Lukker du siden med ændringer, der ikke er gemt, advarer browseren dig. Filen indeholder møbler, medarbejdere, teams, områder, scenarier og baggrundsbillede.</p>
+   <p><b>Online i Claude</b> gemmer <span class="k">Gem</span> planen online, og <span class="k">Gem som…</span> henter den ned som fil.</p>
+   <h4>Scenarier</h4>
+   <p>Gem en navngivet kopi, fx “Forslag A”, under <b>Scenarier</b><button class="try" data-show="scnName">Vis</button>, og tryk <span class="k">Indlæs</span> for at skifte. Fortryd virker bagefter. Scenarierne gemmes i filen, næste gang du trykker Gem.</p>
+   <h4>Eksportér som PDF</h4>
+   <p>Tryk <span class="k">PDF</span> i værktøjslinjen (eller <b>Eksportér som PDF</b> under Eksport og deling). PDF’en er i A4 liggende: side 1 er plantegningen med områder og initialer, de næste sider er en placeringsoversigt med hvem der sidder i hvert område, hvem der sidder uden for områder, og hvem der er uplaceret. PDF’en laves direkte i siden og virker også i pc-filen uden internet.</p>
+   <h4>Billede</h4>
+   <p><b>Gem som billede (PNG)</b> under Eksport og deling giver tegningen i høj opløsning med titel og dato.</p>
+
+   <h3 id="h-dev">8. Pc, mobil og iPad</h3>
+   <p><b>Pc:</b> åbn html-filen i Edge eller Chrome. Den virker uden internet, og <span class="k">Gem</span> åbner Stifinder. I andre browsere (fx Firefox) hentes planen i stedet ned i mappen Overførsler.</p>
+   <p><b>iPad:</b> åbn indretningsplanen fra en webadresse i Safari, fx intranettet, eller brug den online udgave. En html-fil åbnet direkte fra Filer-appen vises kun som forhåndsvisning uden funktioner – så viser siden en besked om det. Træk med én finger, knib med to for at zoome, og åbn panelet med <span class="k">☰ Panel</span>. <span class="k">Gem</span> henter planen ned i Filer-appen, og <span class="k">Åbn…</span> vælger en gemt plan derfra.</p>
+   <p><b>Del en plan med en kollega:</b> send filen, eller læg den på et fællesdrev. Kollegaen trykker <span class="k">Åbn…</span> og vælger filen.</p>
+
+   <h3 id="h-keys">9. Tastaturgenveje</h3>
+   <table><thead><tr><th>Tast</th><th>Handling</th></tr></thead><tbody>
+   <tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>Gem</td></tr>
+   <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd></td><td>Gem som…</td></tr>
+   <tr><td><kbd>Ctrl</kbd>+<kbd>O</kbd></td><td>Åbn…</td></tr>
+   <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd></td><td>Fortryd / gentag</td></tr>
+   <tr><td><kbd>Ctrl</kbd>+<kbd>D</kbd></td><td>Duplikér valgt møbel</td></tr>
+   <tr><td><kbd>Ctrl</kbd>+<kbd>G</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd></td><td>Saml i klynge / opløs klynge</td></tr>
+   <tr><td><kbd>Shift</kbd>+klik</td><td>Vælg flere møbler</td></tr>
+   <tr><td><kbd>Delete</kbd></td><td>Slet valgt møbel</td></tr>
+   <tr><td><kbd>R</kbd> / <kbd>Shift</kbd>+<kbd>R</kbd></td><td>Rotér 90° med / mod uret</td></tr>
+   <tr><td>Piletaster (+ <kbd>Shift</kbd>)</td><td>Flyt valgt møbel 10 cm (50 cm)</td></tr>
+   <tr><td><kbd>Esc</kbd></td><td>Fravælg eller annullér</td></tr>
+   <tr><td><kbd>?</kbd></td><td>Åbn denne vejledning</td></tr></tbody></table>
+   <p>På Mac bruges <kbd>Cmd</kbd> i stedet for <kbd>Ctrl</kbd>.</p>
+
+   <h3 id="h-new">10. Ny grundplan fra billede</h3>
+   <p>Du kan lave en indretningsplan for en hvilken som helst etage ud fra et billede af plantegningen.</p>
+   <ol><li>Åbn <b>Grundplan</b> i panelet, og tryk <span class="k">Ny grundplan fra billede…</span><button class="try" data-show="newPlanBtn">Vis</button></li>
+   <li>Vælg et billede (JPG, PNG eller WebP) taget lige ovenfra. Har du en PDF, så tag et skærmbillede af den.</li>
+   <li>Skriv bygningens bredde i meter, hvis du kender den. Står der et mål på tegningen, bruger Claude det.</li>
+   <li>Vælg, hvem der skal tegne planen op: <b>Microsoft Copilot</b>, <b>Claude</b> (kun når siden er åbnet i Claude) eller ingen.</li>
+   <li>Med Copilot: tryk <span class="k">Kopiér prompt</span>, åbn Copilot, vedhæft billedet, og indsæt prompten. Kopiér hele svaret tilbage i feltet <b>Copilots svar</b>, og tryk <span class="k">Tegn plan ud fra svaret</span>. Stopper svaret midtvejs, så skriv “fortsæt” i Copilot og indsæt begge dele.</li>
+   <li>Med Claude: tryk <span class="k">Opret plan</span>. Optegningen tager typisk 1–2 minutter og kan stoppes.</li></ol>
+   <p>Claude tegner vægge, døre, trapper, tekster, skriveborde og områder op. Resultatet er et udkast: ret borde og områder til, og tryk Gem. Medarbejderne beholdes, men står som uplacerede.</p>
+   <h4>Baggrundsbilledet</h4>
+   <ul><li><b>Synlighed:</b> skyderen styrer, hvor tydeligt billedet står bag tegningen.</li>
+   <li><b>Bredde i meter:</b> skalerer billedet, så det passer til bordene.</li>
+   <li><b>Flyt baggrund:</b> træk i tegningen for at lægge billedet på plads. Tryk igen, når du er færdig.</li></ul>
+   <p><b>Uden AI</b> lægges billedet som baggrund, og du placerer selv bordene ovenpå med <span class="k">+ Skrivebord</span>.</p>
+   <p><b>Tilbage til den oprindelige tegning:</b> <span class="k">Gendan den oprindelige tegning</span> under Grundplan.</p>
+
+   <h3 id="h-tips">11. Tips og fejlfinding</h3>
+   <table><thead><tr><th>Situation</th><th>Løsning</th></tr></thead><tbody>
+   <tr><td>Jeg kom til at slette noget</td><td>Tryk ↶ Fortryd</td></tr>
+   <tr><td>Jeg kan ikke finde tegningen</td><td>Tryk Tilpas</td></tr>
+   <tr><td>Borde flugter ikke</td><td>Slå Snap til, og brug Gitter</td></tr>
+   <tr><td>Jeg panorerer i stedet for at flytte</td><td>Tag fat i selve bordet eller en stol</td></tr>
+   <tr><td>Jeg flytter et bord i stedet for et område</td><td>Tag fat i områdets navneskilt</td></tr>
+   <tr><td>En plads tæller ikke med i et område</td><td>Gør området større, så stolen er inden for</td></tr>
+   <tr><td>Planen er væk</td><td>Tryk Åbn… og vælg den fil, du gemte</td></tr>
+   <tr><td>Optegningen af en ny grundplan er skæv</td><td>Brug et skarpere billede taget lige ovenfra, og angiv bredden i meter</td></tr>
+   <tr><td>Baggrunden passer ikke med tegningen</td><td>Ret bredden i meter, og brug Flyt baggrund</td></tr></tbody></table>
+   <p><b>Gode vaner:</b> gem et scenarie før store ændringer, eksportér en JSON-fil når planen er færdig, og gem et PNG-billede når den skal sendes til andre.</p>
+  </div></article>
+ </div>
+</div>
+<div id="npM" class="modal hidden"><div class="card">
+  <h3>Ny grundplan fra billede</h3>
+  <p class="small" style="margin:0">Brug et skarpt billede (JPG, PNG eller WebP) taget lige ovenfra. Har du en PDF, så tag et skærmbillede af den.</p>
+  <label>Billede<input type="file" id="npFile" accept="image/jpeg,image/png,image/webp,image/gif"></label>
+  <img id="npPrev" class="hidden" alt="Valgt plantegning">
+  <label>Bygningens bredde i meter (vandret i billedet, hvis du kender den)<input type="number" id="npW" min="1" step="0.1" placeholder="Fx 50"></label>
+  <fieldset style="border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:grid;gap:6px;margin:0">
+    <legend class="small" style="padding:0 4px">Hvem skal tegne planen op?</legend>
+    <label class="row small" style="gap:8px;color:var(--ink)"><input type="radio" name="npM" value="copilot" style="width:auto;flex:none"> Microsoft Copilot (kopiér og indsæt)</label>
+    <label class="row small" style="gap:8px;color:var(--ink)" id="npClaudeL"><input type="radio" name="npM" value="claude" style="width:auto;flex:none"> Claude (automatisk, kun når siden er åbnet i Claude)</label>
+    <label class="row small" style="gap:8px;color:var(--ink)"><input type="radio" name="npM" value="bg" style="width:auto;flex:none"> Ingen – jeg placerer selv bordene på billedet</label>
+  </fieldset>
+  <div id="cpBox" class="hidden" style="display:grid;gap:8px">
+    <ol class="small" style="margin:0;padding-left:18px;color:var(--ink)">
+      <li>Tryk <b>Kopiér prompt</b>.</li>
+      <li>Åbn Microsoft Copilot, vedhæft billedet af plantegningen, og indsæt prompten.</li>
+      <li>Kopiér hele Copilots svar, og indsæt det herunder. Stopper svaret midtvejs, så skriv “fortsæt” i Copilot og indsæt begge dele.</li>
+    </ol>
+    <div class="row"><button id="cpCopy" type="button" style="flex:none">Kopiér prompt</button><span class="small" id="cpCopied"></span></div>
+    <textarea id="cpPrompt" class="hidden" rows="5" readonly></textarea>
+    <label>Copilots svar<textarea id="cpAnswer" rows="6" placeholder='Indsæt svaret her – det starter typisk med { "title": …'></textarea></label>
+  </div>
+  <input type="checkbox" id="npAI" class="hidden">
+  <label class="row small" style="gap:8px;color:var(--ink)"><input type="checkbox" id="npBg" checked style="width:auto;flex:none"> Læg billedet som baggrund, så jeg kan rette til</label>
+  <p class="small" id="npNote" style="margin:0"></p>
+  <div class="row"><span></span><button id="npCancel" style="flex:none">Annuller</button><button id="npGo" class="pri" style="flex:none" disabled>Opret plan</button></div>
+</div></div>
+<div id="aiM" class="modal hidden"><div class="card">
+  <h3>Claude tegner grundplanen</h3>
+  <p id="aiStatus" style="margin:0">Claude ser på billedet…</p>
+  <div class="zbar"><i id="aiBar" style="width:5%;transition:width .4s"></i></div>
+  <p class="small" style="margin:0">Det tager typisk 1–2 minutter. Du kan rette alt bagefter, og Fortryd virker.</p>
+  <div class="row"><span></span><button id="aiStop" style="flex:none">Stop</button></div>
+</div></div>
+<div id="toast" class="hidden"></div>
+
+<script>
+{
+const M = 30.8;            // pixels pr. meter (bygningen er 12 m dyb)
+const GRID = M * 0.1;      // snap til 10 cm
+const LS = 'sph-indretning-v1', LS_S = 'sph-indretning-scenarier-v1';
+const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r1 = v => Math.round(v * 10) / 10;
+const uid = () => Math.random().toString(36).slice(2, 9);
+const svg = $('plan');
+
+/* ---------- Møbeltyper (lokale koordinater, 1 m = 30.8) ---------- */
+const R = (x,y,w,h,c='desk') => `<rect class="${c}" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
+const Ln = (a,b,c,d) => `<line class="dl" x1="${a}" y1="${b}" x2="${c}" y2="${d}"/>`;
+const plantSVG = (() => { let s = ''; for (let i = 0; i < 8; i++) s += `<ellipse class="plant" cx="12" cy="5" rx="2.4" ry="5.2" transform="rotate(${i*45} 12 12)"/>`; return s + '<circle class="plant" cx="12" cy="12" r="2"/>'; })();
+const TYPES = {
+  bord4:   { name:'4-mands ø', w:50, h:120, seats:[[-12,30,'L'],[-12,90,'L'],[62,30,'R'],[62,90,'R']], body:(w,h)=>R(0,0,w,h)+Ln(w/2,0,w/2,h)+Ln(0,h/2,w,h/2) },
+  bord2:   { name:'2 pers. overfor', w:50, h:60, seats:[[-12,30,'L'],[62,30,'R']], body:(w,h)=>R(0,0,w,h)+Ln(w/2,0,w/2,h) },
+  bord2r:  { name:'2 pers. på række', w:25, h:120, seats:[[37,30,'R'],[37,90,'R']], body:(w,h)=>R(0,0,w,h)+Ln(0,h/2,w,h/2) },
+  enkelt:  { name:'Enkeltbord', w:25, h:60, seats:[[-12,30,'L']], body:(w,h)=>R(0,0,w,h) },
+  moedeo:  { name:'Mødeø', w:55, h:25, body:(w,h)=>R(0,0,w,h)+R(3,3,w-6,h-6,'dl')+Ln(w/2,3,w/2,h-3)+Ln(3,h/2,w-3,h/2) },
+  rundbord:{ name:'Rundt bord, 6 stole', w:56, h:56, body:()=>{ let s=''; for(let i=0;i<6;i++){ const a=i*Math.PI/3; s+=`<circle class="chair" cx="${r1(28+21*Math.cos(a))}" cy="${r1(28+21*Math.sin(a))}" r="5.5"/>`; } return s+'<circle class="desk" cx="28" cy="28" r="13"/>'; } },
+  ovalbord:{ name:'Ovalt mødebord', w:100, h:60, body:()=>'<ellipse class="desk" cx="50" cy="30" rx="49" ry="29"/><ellipse class="dl" cx="50" cy="30" rx="40" ry="21"/>' },
+  hojbord: { name:'Højbord', w:55, h:22, body:()=>'<rect class="desk" x="0" y="0" width="55" height="22" rx="11"/><circle class="chair" cx="19" cy="11" r="5"/><circle class="chair" cx="36" cy="11" r="5"/>' },
+  reol:    { name:'Reol / skab', w:25, h:75, body:(w,h)=>R(0,0,w,h)+Ln(4,4,4,h-4)+Ln(w-4,4,w-4,h-4) },
+  sofa:    { name:'Sofa', w:40, h:20, body:()=>'<rect class="desk" x="0" y="0" width="40" height="20" rx="10" style="stroke-width:2"/><rect class="dl" x="6" y="5" width="28" height="10" rx="5"/>' },
+  puf:     { name:'Puf', w:16, h:16, body:()=>'<circle class="desk" cx="8" cy="8" r="7"/>' },
+  plante:  { name:'Plante', w:24, h:24, body:()=>plantSVG },
+};
+for (const T of Object.values(TYPES)) {
+  let x0=0,y0=0,x1=T.w,y1=T.h;
+  for (const [sx,sy] of (T.seats||[])) { x0=Math.min(x0,sx-9); x1=Math.max(x1,sx+9); y0=Math.min(y0,sy-9); y1=Math.max(y1,sy+9); }
+  T.bb=[x0-3,y0-3,x1-x0+6,y1-y0+6];
+}
+const chairSVG = (sx,sy,side) => { const bx = side==='L' ? sx-7.5 : sx+7.5; return `<rect class="chair" x="${sx-6}" y="${sy-6}" width="12" height="12" rx="4"/><line class="dl" x1="${bx}" y1="${sy-5}" x2="${bx}" y2="${sy+5}" style="stroke-width:1.6"/>`; };
+
+const PALETTE = ['#8b3a62','#2f6f8f','#3d7f55','#b0682a','#5b4fa8','#a8443a','#2c7a7b','#7a6a2a'];
+/*<SITE>*/
+// Etagen, som værktøjet viser. Standard er en opdigtet demo-etage på 40 × 14 m.
+// En rigtig etage lægges i site/<navn>.site.js (ignoreres af git), og scripts/build.py bygger den til dist/.
+const SITE = {
+  name: 'demo-kontoret',
+  title: 'Demo · fiktiv kontoretage',
+  bounds: { x:60, y:70, w:1312, h:510 },
+  artifactUrl: '',
+  teams: () => [{id:'t1',name:'Team Nord',color:PALETTE[1]},{id:'t2',name:'Team Syd',color:PALETTE[2]},{id:'t3',name:'Projekt',color:PALETTE[0]},{id:'t4',name:'Ledelse',color:PALETTE[3]}],
+  areas: () => [
+    { id:'an', name:'Team Nord', color:'#2f6fd6', x:322, y:124, w:338, h:150 },
+    { id:'as', name:'Team Syd',  color:'#3d9a6a', x:322, y:356, w:338, h:150 },
+    { id:'al', name:'Ledelse',   color:'#d0832b', x:680, y:124, w:220, h:150 },
+    { id:'ap', name:'Projekt',   color:'#8b5cc7', x:680, y:356, w:220, h:150 },
+  ],
+  furniture: f => [
+    // Team Nord og Team Syd: 4-mands øer
+    f('bord4',345,140), f('bord4',455,140), f('bord4',565,140),
+    f('bord4',345,372), f('bord4',455,372), f('bord4',565,372),
+    // Ledelse og Projekt
+    f('enkelt',720,160), f('enkelt',800,160), f('enkelt',720,215,180), f('bord2',830,210),
+    f('bord2',710,385), f('bord2',820,385), f('bord2',765,420,90),
+    // Mødezone og lounge
+    f('moedeo',950,165), f('moedeo',950,235), f('hojbord',1040,175,90),
+    f('ovalbord',960,400), f('sofa',1060,385,90), f('puf',1050,450),
+    // Mødelokaler
+    f('rundbord',172,178), f('ovalbord',150,400),
+    // Planter
+    f('plante',665,292), f('plante',905,292), f('plante',1095,130), f('plante',310,292),
+  ],
+  draw({ wall, thin, rect, door, label }) {
+    // ydervægge og vinduesbånd
+    wall('M100 100 L1332 100 L1332 531 L100 531 Z');
+    thin('M100 112 L1332 112'); thin('M100 519 L1332 519');
+    [450,700,950].forEach(x => { rect(x-3,112,6,9,'col'); rect(x-3,510,6,9,'col'); });
+    // mødelokaler til venstre
+    wall('M300 100 L300 270 M300 310 L300 360 M300 400 L300 531'); wall('M100 330 L300 330');
+    door(300,270,22,90,-1); door(300,360,22,90,1);
+    // køkken, trappe og toiletter til højre
+    wall('M1132 100 L1132 250 M1132 290 L1132 531'); door(1132,250,22,90,1);
+    wall('M1132 315 L1332 315');
+    rect(1296,120,24,150); thin('M1296 170 L1320 170 M1296 220 L1320 220');
+    rect(1145,330,75,185); for (let y = 342; y < 515; y += 11) thin(`M1145 ${y} L1220 ${y}`);
+    wall('M1232 315 L1232 531'); thin('M1232 387 L1332 387 M1232 459 L1332 459');
+    door(1232,330,16,0,1); door(1232,402,16,0,1); door(1232,474,16,0,1);
+    // tekster
+    label(118,132,'Mødelokale 1'); label(118,352,'Mødelokale 2'); label(1150,132,'Køkken');
+    label(1150,326,'Trappe'); label(1258,348,'Toiletter');
+    label(100,560,'Demo · fiktiv kontoretage · 40 × 14 m','lbl2');
+  },
+};
+/*</SITE>*/
+document.title = 'Indretningsplan · ' + SITE.title;
+document.querySelectorAll('.siteName').forEach(el => el.textContent = SITE.name);
+const AREA_COLORS = ['#2f6fd6','#d0832b','#3d9a6a','#8b5cc7','#c8424f','#1f9bb0','#b8962a','#6b7280'];
+const defaultAreas = () => SITE.areas();
+// Sikkerhed: alle data, der indlæses (fil, kladde, scenarie, Copilot-svar), renses, så tal er tal, farver er #hex og tekst er tekst.
+// Det forhindrer, at en manipuleret fil kan indsætte kode eller hente eksterne ressourcer via attributter eller CSS.
+function normalize(s){
+  const fin = (v, d = 0) => { const n = Number(v); return Number.isFinite(n) ? n : d; };
+  const col = (c, d) => /^#[0-9a-f]{3,8}$/i.test(String(c)) ? String(c) : d;
+  const str = (v, max, d = '') => (v === null || v === undefined ? d : String(v)).slice(0, max);
+  const arr = v => Array.isArray(v) ? v.filter(x => x && typeof x === 'object') : [];
+  const nums = (v, k, max) => (Array.isArray(v) ? v : []).filter(a => Array.isArray(a) && a.length >= k).slice(0, max).map(a => a.slice(0, k).map(x => fin(x)));
+  s.furniture = arr(s.furniture).filter(f => TYPES[f.type]).slice(0, 2000).map(f => { const o = { id: str(f.id, 40) || 'f'+uid(), type: f.type, x: fin(f.x), y: fin(f.y), r: fin(f.r),
+    seats: (TYPES[f.type].seats||[]).map((_, i) => typeof f.seats?.[i] === 'string' ? f.seats[i].slice(0, 40) : null) }; if (f.g) o.g = str(f.g, 40); return o; });
+  s.employees = arr(s.employees).slice(0, 2000).map(e => ({ id: str(e.id, 40) || uid(), initials: str(e.initials, 4, '?') || '?', name: str(e.name, 80), team: e.team ? str(e.team, 40) : null }));
+  s.teams = arr(s.teams).slice(0, 100).map((t, i) => ({ id: str(t.id, 40) || 't'+uid(), name: str(t.name, 40, 'Team') || 'Team', color: col(t.color, PALETTE[i % PALETTE.length]) }));
+  s.areas = (Array.isArray(s.areas) ? arr(s.areas) : defaultAreas()).slice(0, 200).map((a, i) => ({ id: str(a.id, 40) || 'a'+uid(), name: str(a.name, 40, 'Område') || 'Område',
+    color: col(a.color, AREA_COLORS[i % AREA_COLORS.length]), x: fin(a.x), y: fin(a.y), w: Math.max(10, fin(a.w, 100)), h: Math.max(10, fin(a.h, 100)) }));
+  s.labels = arr(s.labels).filter(l => l.text).slice(0, 500).map(l => ({ id: str(l.id, 40) || 't'+uid(), text: str(l.text, 80), x: fin(l.x), y: fin(l.y),
+    size: Math.min(80, Math.max(6, fin(l.size, 11))), color: col(l.color, '#1b1b1a'), bold: !!l.bold }));
+  if (s.plan && typeof s.plan === 'object') { const p = s.plan;
+    s.plan = { title: str(p.title, 80, 'Plantegning'), w: Math.max(1, fin(p.w, 20)), h: Math.max(1, fin(p.h, 12)),
+      walls: nums(p.walls, 4, 1500), lines: nums(p.lines, 4, 3000), rects: nums(p.rects, 4, 800), arcs: nums(p.arcs, 5, 200), doors: nums(p.doors, 5, 300),
+      labels: (Array.isArray(p.labels) ? p.labels : []).filter(l => Array.isArray(l)).slice(0, 300).map(l => [fin(l[0]), fin(l[1]), str(l[2], 60)]) }; }
+  else s.plan = null;
+  return s;
+}
+
+/* ---------- Faste bygningsdele (tro kopi af PDF'en) ---------- */
+function buildFixed(){
+  if (state.plan) { buildCustom(state.plan); return; }
+  const P = [];
+  const wall = d => P.push(`<path class="wall" d="${d}"/>`);
+  const thin = d => P.push(`<path class="thin" d="${d}"/>`);
+  const rect = (x,y,w,h,c='thin') => P.push(`<rect class="${c}" x="${x}" y="${y}" width="${w}" height="${h}"/>`);
+  const door = (hx,hy,r,a0,dir=1) => { const a=a0*Math.PI/180, b=(a0+90*dir)*Math.PI/180;
+    P.push(`<path class="door" d="M${hx} ${hy} L${r1(hx+r*Math.cos(a))} ${r1(hy+r*Math.sin(a))} A${r} ${r} 0 0 ${dir>0?1:0} ${r1(hx+r*Math.cos(b))} ${r1(hy+r*Math.sin(b))}"/>`); };
+  const label = (x,y,t,c='lbl') => P.push(`<text class="${c}" x="${x}" y="${y}">${t}</text>`);
+  SITE.draw({ wall, thin, rect, door, label });
+  $('fixed').innerHTML = P.join('');
+}
+
+/* ---------- Data ---------- */
+function initialFurniture(){
+  let n = 0;
+  const f = (type,x,y,r=0) => ({ id:'f'+(++n), type, x, y, r, seats:(TYPES[type].seats||[]).map(()=>null) });
+  return SITE.furniture(f);
+}
+const defaultState = () => ({
+  furniture: initialFurniture(), employees: [], areas: defaultAreas(),
+  teams: SITE.teams()
+});
+function valid(s){ return s && Array.isArray(s.furniture) && Array.isArray(s.employees) && Array.isArray(s.teams); }
+let state, scen = {}, savedAt = null, dirty = false, art = null;
+{ let d = null; try { d = JSON.parse(store.get(LS)); } catch(e){}
+  if (d && valid(d.state)) { state = d.state; scen = d.scen || {}; savedAt = d.basedOn ?? null; dirty = !!d.dirty; }
+  else if (valid(d)) { state = d; dirty = true; }
+  try { const old = JSON.parse(store.get(LS_S)); if (old && !Object.keys(scen).length) scen = old; } catch(e){} }
+if (!valid(state)) state = defaultState();
+normalize(state);
+let undo = [], redo = [], selected = null, armed = null, selArea = null, drawMode = false;
+let multi = new Set(), multiMode = false;
+function selIds(){
+  if (multi.size) return [...multi].filter(id => getF(id));
+  const f = selected && getF(selected); if (!f) return [];
+  return f.g ? state.furniture.filter(x => x.g === f.g).map(x => x.id) : [f.id];
+}
+const selList = () => selIds().map(getF);
+function clearSel(){ selected = null; multi.clear(); }
+const groupIds = f => f.g ? state.furniture.filter(x => x.g === f.g).map(x => x.id) : [f.id];
+function selectF(f, add){
+  if (!add) { multi.clear(); selected = f.id; return; }
+  if (!multi.size) selIds().forEach(id => multi.add(id));
+  const ids = groupIds(f), on = ids.every(id => multi.has(id));
+  ids.forEach(id => on ? multi.delete(id) : multi.add(id));
+  selected = multi.size ? f.id : null;
+  if (multi.size === 1) { selected = [...multi][0]; }
+}
+let snapOn = true, vb = { x:225, y:395, w:1570, h:540 };
+
+const writeDraft = () => store.set(LS, JSON.stringify({ state, scen, basedOn:savedAt, dirty }));
+const save = () => { dirty = true; writeDraft(); updSave(); };
+const fmtTime = t => { const d = new Date(t); const today = d.toDateString() === new Date().toDateString();
+  return (today ? 'i dag ' : d.toLocaleDateString('da-DK',{day:'numeric',month:'short'}) + ' ') + d.toLocaleTimeString('da-DK',{hour:'2-digit',minute:'2-digit'}); };
+let fileHandle = null, fileName = null, fileSavedAt = null;
+const canPick = () => !window.claude && typeof window.showSaveFilePicker === 'function';
+function updSave(){
+  const el = $('saveState');
+  if (art) { el.classList.toggle('dirty', dirty); el.textContent = dirty ? 'Ændringer ikke gemt' : savedAt ? 'Gemt online ' + fmtTime(savedAt) : ''; }
+  else { el.classList.toggle('dirty', dirty);
+    el.textContent = dirty ? 'Ændringer ikke gemt' : fileSavedAt ? `Gemt i fil ${fmtTime(fileSavedAt)}` : ''; }
+  el.title = art ? 'Planen gemmes online i Claude' : (fileName ? `Fil: ${fileName}. ` : '') + 'Planen gemmes i en fil på din computer. Ændringer huskes også midlertidigt i browseren.';
+  $('saveBtn').classList.toggle('pri', dirty);
+  $('saveBtn').title = art ? 'Gem planen online (Ctrl+S)' : fileName ? `Gem i ${fileName} (Ctrl+S)` : 'Gem planen i en fil på computeren (Ctrl+S)';
+}
+// filhåndtag huskes mellem besøg (IndexedDB), så Gem rammer samme fil
+const idb = (mode, fn) => new Promise((res, rej) => { try { const r = indexedDB.open('sph-indretning', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv');
+  r.onsuccess = () => { let q; const tx = r.result.transaction('kv', mode); try { q = fn(tx.objectStore('kv')); } catch(e) { rej(e); return; } tx.oncomplete = () => res(q?.result); tx.onerror = () => rej(tx.error); }; r.onerror = () => rej(r.error); } catch(e) { rej(e); } });
+const rememberHandle = h => idb('readwrite', st => st.put(h, 'file')).catch(()=>{});
+(async () => { if (!canPick()) return; try { const h = await idb('readonly', st => st.get('file')); if (h && h.name) { fileHandle = h; fileName = h.name; updSave(); } } catch(_){} })();
+const planJSON = () => JSON.stringify({ app:'sph-indretning', version:1, saved:new Date().toLocaleString('da-DK'), state, scenarios:scen, background:bg }, null, 1);
+function markFileSaved(){ dirty = false; fileSavedAt = Date.now(); writeDraft(); updSave(); }
+async function saveToFile(asNew){
+  const data = planJSON(), d = new Date(), p2 = n => String(n).padStart(2,'0');
+  const suggested = fileName || `${fileBase()}.json`;
+  if (canPick()) {
+    try {
+      if (!fileHandle || asNew) { fileHandle = await window.showSaveFilePicker({ suggestedName: suggested, types:[{ description:'Indretningsplan', accept:{ 'application/json':['.json'] } }] }); rememberHandle(fileHandle); }
+      if (fileHandle.queryPermission && (await fileHandle.queryPermission({ mode:'readwrite' })) !== 'granted' && (await fileHandle.requestPermission({ mode:'readwrite' })) !== 'granted') throw new Error('Ingen adgang til filen');
+      const w = await fileHandle.createWritable(); await w.write(data); await w.close();
+      fileName = fileHandle.name; markFileSaved(); toast(`Gemt i ${fileName}`);
+    } catch(e) { if (e?.name === 'AbortError') return; if (!asNew && fileHandle) { fileHandle = null; return saveToFile(true); } toast('Filen kunne ikke gemmes – prøv Gem som…'); }
+    return;
+  }
+  // browsere uden "Gem som"-dialog (og online): filen hentes ned
+  await offer(suggested, data, () => {
+    $('oTitle').textContent = 'Gem plan'; $('oText').textContent = 'Kopiér teksten og gem den som en .json-fil.';
+    $('oBody').innerHTML = '<textarea id="oTa" rows="8" readonly></textarea>'; $('oTa').value = data;
+    $('oCopy').classList.remove('hidden'); $('oCopy').onclick = async () => { try { await navigator.clipboard.writeText(data); toast('Kopieret'); } catch(_){ $('oTa').select(); } };
+    $('outM').classList.remove('hidden'); });
+  if (!art) { fileName = suggested; markFileSaved(); }
+}
+async function openFromFile(){
+  if (canPick() && typeof window.showOpenFilePicker === 'function') {
+    try { const [h] = await window.showOpenFilePicker({ types:[{ description:'Indretningsplan', accept:{ 'application/json':['.json'] } }] });
+      const file = await h.getFile(); if (await importText(await file.text(), file.name)) { fileHandle = h; fileName = h.name; rememberHandle(h); markFileSaved(); } }
+    catch(e) { if (e?.name !== 'AbortError') toast('Filen kunne ikke åbnes'); }
+    return;
+  }
+  $('jsonTopIn').click();
+}
+window.addEventListener('beforeunload', e => { if (dirty && !art) { e.preventDefault(); e.returnValue = ''; } });
+async function saveNow(quiet){
+  if (!art) { writeDraft(); if (!quiet) return saveToFile(false); return; }
+  const ts = Date.now();
+  const payload = { app:'sph-indretning', version:1, savedAt:ts, state, scenarios:scen, background:bg };
+  $('saveBtn').disabled = true; $('saveState').textContent = 'Gemmer…';
+  try {
+    await art.publish({ 'plan.json': { content: JSON.stringify(payload), contentType:'application/json' } });
+    savedAt = ts; dirty = false; writeDraft(); if (!quiet) toast('Planen er gemt');
+  } catch(err) {
+    const c = err?.code;
+    if (c === 'conflict') toast('Planen er gemt et andet sted imellemtiden – siden hentes igen');
+    else if (['not_writer','not_granted','capability_disabled','capability_removed','not_declared','consent_required'].includes(c)) { art = null; writeDraft(); toast('Kan ikke gemme online her – planen er gemt i denne browser'); }
+    else toast('Det lykkedes ikke at gemme – prøv igen');
+  }
+  $('saveBtn').disabled = false; updSave();
+}
+const getF = id => state.furniture.find(f => f.id === id);
+const empById = id => id ? state.employees.find(e => e.id === id) : null;
+const teamOf = e => state.teams.find(t => t.id === e?.team);
+const colorOf = e => teamOf(e)?.color || '#5f5e5a';
+function pushUndo(){ undo.push(JSON.stringify(state)); if (undo.length > 150) undo.shift(); redo = []; updUndo(); }
+function updUndo(){ $('undoBtn').disabled = !undo.length; $('redoBtn').disabled = !redo.length; }
+function mutate(fn){ pushUndo(); fn(); save(); renderAll(); }
+function doUndo(){ if(!undo.length) return; redo.push(JSON.stringify(state)); state = normalize(JSON.parse(undo.pop())); clearSel(); save(); renderAll(); updUndo(); }
+function doRedo(){ if(!redo.length) return; undo.push(JSON.stringify(state)); state = normalize(JSON.parse(redo.pop())); clearSel(); save(); renderAll(); updUndo(); }
+const snap = v => snapOn ? Math.round(v / GRID) * GRID : v;
+
+function seatWorld(f,i){
+  const T = TYPES[f.type], [sx,sy] = T.seats[i], a = f.r*Math.PI/180;
+  const px = sx - T.w/2, py = sy - T.h/2;
+  return { x: f.x + T.w/2 + px*Math.cos(a) - py*Math.sin(a), y: f.y + T.h/2 + px*Math.sin(a) + py*Math.cos(a) };
+}
+const zoneAt = p => { for (let k = state.areas.length-1; k >= 0; k--) { const z = state.areas[k]; if (p.x>=z.x && p.x<=z.x+z.w && p.y>=z.y && p.y<=z.y+z.h) return z; } return null; };
+function placements(){
+  const m = new Map();
+  for (const f of state.furniture) (f.seats||[]).forEach((e,i)=>{ if (e) m.set(e,{f,i}); });
+  return m;
+}
+function assign(empId, fid, i){
+  for (const f of state.furniture) f.seats = (f.seats||[]).map(e => e===empId ? null : e);
+  const f = getF(fid); if (f) f.seats[i] = empId;
+}
+
+/* ---------- Tegning ---------- */
+function renderFurn(){
+  let s = ''; const SEL = new Set(selIds());
+  for (const f of state.furniture) {
+    const T = TYPES[f.type]; if (!T) continue;
+    s += `<g class="f${SEL.has(f.id)?' sel':''}" data-id="${esc(f.id)}" transform="translate(${r1(f.x+T.w/2)} ${r1(f.y+T.h/2)}) rotate(${f.r}) translate(${-T.w/2} ${-T.h/2})">`;
+    if (SEL.has(f.id)) s += `<rect class="selbox" x="${T.bb[0]}" y="${T.bb[1]}" width="${T.bb[2]}" height="${T.bb[3]}" rx="4"/>`;
+    s += T.body(T.w,T.h) + `<rect class="fhit" x="-2" y="-2" width="${T.w+4}" height="${T.h+4}"/>`;
+    (T.seats||[]).forEach(([sx,sy,side],i)=>{
+      const e = empById(f.seats[i]);
+      s += `<g class="seat${!e && armed ? ' target':''}" data-i="${i}">` + chairSVG(sx,sy,side);
+      if (e) { const ini = esc(e.initials); const fs = ini.length>3 ? 6.5 : ini.length>2 ? 7.5 : 8.5;
+        s += `<g transform="rotate(${-f.r} ${sx} ${sy})"><circle class="badge" cx="${sx}" cy="${sy}" r="9.5" fill="${esc(colorOf(e))}"/><text class="ini" x="${sx}" y="${sy+.5}" style="font-size:${fs}px">${ini}</text></g>`; }
+      s += `<circle class="hit" cx="${sx}" cy="${sy}" r="11"/></g>`;
+    });
+    s += '</g>';
+  }
+  $('furn').innerHTML = s;
+  renderSelTop();
+}
+function zoneCounts(){
+  const c = Object.fromEntries(state.areas.map(a=>[a.id,{tot:0,occ:0,inis:[]}])); let tot=0, occ=0;
+  for (const f of state.furniture) (TYPES[f.type].seats||[]).forEach((_,i)=>{
+    tot++; const e = empById(f.seats[i]); if (e) occ++;
+    const z = zoneAt(seatWorld(f,i)); if (z) { c[z.id].tot++; if (e) { c[z.id].occ++; c[z.id].inis.push(e); } }
+  });
+  return { c, tot, occ };
+}
+const chipW = t => Math.round(t.length * 5.6 + 14);
+function renderZones(){
+  const { c, tot, occ } = zoneCounts();
+  const show = $('showZones').checked;
+  let bot = '', top = '';
+  if (show) for (const a of state.areas) {
+    const k = c[a.id], col = esc(a.color), sel = selArea === a.id;
+    const txt = `${a.name}  ${k.occ}/${k.tot}`, cw = chipW(txt);
+    bot += `<rect class="area" x="${a.x}" y="${a.y}" width="${a.w}" height="${a.h}" rx="5" fill="${col}" fill-opacity="0.13" stroke="${col}" stroke-opacity="0.75" stroke-width="${sel?1.8:1}"${sel?' stroke-dasharray="6 3"':''}/>`;
+    top += `<g class="alabel" data-aid="${esc(a.id)}"><rect x="${a.x+3}" y="${a.y+3}" width="${cw}" height="15" rx="7.5" fill="${col}"/><text class="alt" x="${a.x+10}" y="${a.y+13.6}">${esc(txt)}</text></g>`;
+    if (sel) top += `<g class="ahandle" data-aid="${esc(a.id)}"><circle cx="${a.x+a.w}" cy="${a.y+a.h}" r="9" fill="rgba(0,0,0,0)"/><rect x="${a.x+a.w-5}" y="${a.y+a.h-5}" width="10" height="10" rx="2" fill="#fff" stroke="${col}" stroke-width="1.6"/></g>`;
+  }
+  $('zonesG').innerHTML = bot; $('areaTop').innerHTML = top;
+  const free = state.employees.filter(e => !placements().has(e.id)).length;
+  $('stats').textContent = `${tot} pladser · ${occ} besat · ${tot-occ} ledige` + (free ? ` · ${free} uplacerede` : '');
+  $('zoneList').innerHTML = state.areas.length ? state.areas.map(a => { const k = c[a.id]; const pct = k.tot ? Math.round(k.occ/k.tot*100) : 0;
+    return `<div class="zrow" data-aid="${esc(a.id)}"><div class="team"><input type="color" value="${esc(a.color)}" data-ak="color" aria-label="Farve"><input value="${esc(a.name)}" data-ak="name" aria-label="Navn på område"><b style="flex:none;font-size:14px">${k.occ}/${k.tot}</b><button class="x" data-adel="${esc(a.id)}" aria-label="Slet område">×</button></div><div class="zbar"><i style="width:${pct}%;background:${esc(a.color)}"></i></div><div class="small">${k.inis.length ? k.inis.map(e=>esc(e.initials)).join(', ') : 'Ingen placeret'}</div></div>`; }).join('')
+    : '<p class="small" style="margin:0">Ingen områder. Tryk “+ Nyt område” og træk et rektangel hen over bordene.</p>';
+}
+function renderEmployees(){
+  const pl = placements(), only = $('onlyFree').checked;
+  const list = [...state.employees].sort((a,b)=>a.initials.localeCompare(b.initials,'da')).filter(e => !only || !pl.has(e.id));
+  $('empEmpty').classList.toggle('hidden', state.employees.length > 0);
+  $('empList').innerHTML = list.map(e => { const p = pl.get(e.id); const z = p ? zoneAt(seatWorld(p.f,p.i)) : null;
+    return `<li class="emp${armed===e.id?' armed':''}" data-id="${esc(e.id)}"><span class="handle" title="Træk til en stol">⠿</span><span class="dot" style="background:${esc(colorOf(e))}"></span><b>${esc(e.initials)}</b><span class="nm">${esc(e.name)}</span><span class="where${p?'':' free'}">${p ? esc(z ? z.name : 'Placeret') : 'Uplaceret'}</span><button class="x" data-del="${esc(e.id)}" aria-label="Slet ${esc(e.initials)}">×</button></li>`; }).join('');
+  $('dl').innerHTML = state.employees.map(e=>`<option value="${esc(e.initials)}">${esc(e.name)}</option>`).join('');
+}
+function teamOptions(sel){ return '<option value="">Intet team</option>' + state.teams.map(t=>`<option value="${esc(t.id)}"${t.id===sel?' selected':''}>${esc(t.name)}</option>`).join(''); }
+function renderTeams(){
+  $('teamList').innerHTML = state.teams.map(t=>`<div class="team" data-id="${esc(t.id)}"><input type="color" value="${esc(t.color)}" data-k="color" aria-label="Farve"><input value="${esc(t.name)}" data-k="name" aria-label="Teamnavn"><button class="x" data-tdel="${esc(t.id)}" aria-label="Slet team">×</button></div>`).join('');
+  const cur = $('eTeam').value; $('eTeam').innerHTML = teamOptions(cur);
+}
+const scenarios = () => scen;
+function renderScenarios(){
+  const s = scenarios(), names = Object.keys(s);
+  $('scnList').innerHTML = names.length ? names.map(n=>`<div class="scn"><span>${esc(n)} <span class="small">${esc(s[n].ts||'')}</span></span><button data-load="${esc(n)}">Indlæs</button><button class="x" data-sdel="${esc(n)}" aria-label="Slet scenarie">×</button></div>`).join('') : '<p class="small" style="margin:0">Ingen gemte scenarier.</p>';
+}
+function renderSelbar(){
+  const L = selList(), f = L[0];
+  $('selbar').classList.toggle('hidden', !f || !!armed);
+  if (f) {
+    const seats = L.reduce((a,x) => a + (TYPES[x.type].seats||[]).length, 0);
+    const isGroup = L.length > 1 && L.every(x => x.g && x.g === f.g);
+    $('selName').textContent = (L.length === 1 ? TYPES[f.type].name : `${L.length} møbler${isGroup ? ' · klynge' : ''}`) + (seats ? ` · ${seats} pl.` : '');
+    const vis = (a, on) => { const b = $('selbar').querySelector(`[data-a=${a}]`); if (b) b.classList.toggle('hidden', !on); };
+    vis('group', L.length > 1 && !isGroup); vis('ungroup', isGroup);
+    vis('split2', L.length === 1 && f.type === 'bord4'); vis('split1', L.length === 1 && !!SPLITS[f.type]);
+  }
+  $('selbar').querySelector('[data-a=multi]').classList.toggle('on', multiMode);
+  const a = armed && empById(armed);
+  $('armbar').classList.toggle('hidden', !a);
+  if (a) $('armName').textContent = a.initials + (a.name ? ' ' + a.name : '');
+}
+function renderAll(){ buildFixed(); $('planTitle').textContent = planTitle(); renderTexts(); renderFurn(); renderZones(); renderEmployees(); renderTeams(); renderSelbar(); }
+$('palette').innerHTML = Object.entries(TYPES).map(([k,T])=>`<button data-add="${k}">${esc(T.name)}</button>`).join('');
+
+/* ---------- Visning: zoom og panorering ---------- */
+const applyVB = () => svg.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
+function toSvg(cx,cy){ const p = svg.createSVGPoint(); p.x=cx; p.y=cy; return p.matrixTransform(svg.getScreenCTM().inverse()); }
+const upp = () => 1 / svg.getScreenCTM().a;
+function zoomAt(cx,cy,f){
+  const p = toSvg(cx,cy); const nw = Math.min(4000, Math.max(160, vb.w*f)); const k = nw/vb.w;
+  vb.w*=k; vb.h*=k; applyVB(); const q = toSvg(cx,cy); vb.x += p.x-q.x; vb.y += p.y-q.y; applyVB();
+}
+function fit(){ vb = { ...planBounds() }; applyVB(); }
+function zoomCenter(f){ const r = svg.getBoundingClientRect(); zoomAt(r.left+r.width/2, r.top+r.height/2, f); }
+svg.addEventListener('wheel', e => { e.preventDefault(); zoomAt(e.clientX, e.clientY, Math.exp(e.deltaY*0.0015)); }, { passive:false });
+
+/* ---------- Områder ---------- */
+const getA = id => state.areas.find(a => a.id === id);
+function setDraw(on){ drawMode = on; svg.classList.toggle('drawing', on); $('drawbar').classList.toggle('hidden', !on); if (on) { clearSel(); armed = null; $('addbar').classList.add('hidden'); renderFurn(); renderSelbar(); closePanelMobile(); } }
+let aEdit = null, aColor = null;
+function openArea(a, isNew){
+  aEdit = { a, isNew }; aColor = a.color;
+  $('aTitle').textContent = isNew ? 'Nyt område' : 'Rediger område';
+  $('aName').value = a.name; $('aDel').classList.toggle('hidden', isNew);
+  renderSw(); $('areaM').classList.remove('hidden'); setTimeout(() => $('aName').focus(), 30);
+}
+function renderSw(){
+  $('aSw').innerHTML = AREA_COLORS.map(c => `<button type="button" data-c="${c}" aria-label="Farve ${c}" style="width:34px;height:34px;min-height:34px;padding:0;border-radius:50%;background:${c};border:3px solid ${c===aColor?'var(--ink)':'transparent'}"></button>`).join('') +
+    `<input type="color" id="aCustom" value="${esc(aColor)}" style="width:44px;height:36px;padding:2px" aria-label="Egen farve">`;
+}
+$('aSw').addEventListener('click', e => { const c = e.target.closest('[data-c]')?.dataset.c; if (c) { aColor = c; renderSw(); } });
+$('aSw').addEventListener('input', e => { if (e.target.id === 'aCustom') aColor = e.target.value; });
+const closeArea = () => { $('areaM').classList.add('hidden'); aEdit = null; };
+$('aSave').onclick = () => { if (!aEdit) return; const { a, isNew } = aEdit; const name = $('aName').value.trim() || 'Område ' + (state.areas.length + (isNew?1:0));
+  mutate(() => { a.name = name; a.color = aColor; if (isNew) state.areas.push(a); }); selArea = a.id; renderZones(); closeArea(); toast(isNew ? `Området “${name}” er oprettet` : 'Området er opdateret'); };
+$('aCancel').onclick = closeArea;
+$('aDel').onclick = async () => { if (!aEdit) return; const a = aEdit.a; closeArea();
+  if (await ask('Slet område?', `“${a.name}” slettes. Bordene og medarbejderne bliver stående.`)) { mutate(() => { state.areas = state.areas.filter(x => x.id !== a.id); }); selArea = null; renderZones(); } };
+backdropClose('areaM', () => closeArea());
+$('areaM').addEventListener('keydown', e => { if (e.key==='Enter') $('aSave').click(); if (e.key==='Escape') closeArea(); });
+$('areaBtn').onclick = () => setDraw(!drawMode);
+$('areaAdd').onclick = () => { $('showZones').checked = true; renderZones(); setDraw(true); };
+$('drawCancel').onclick = () => setDraw(false);
+$('zoneList').addEventListener('change', e => { const a = getA(e.target.closest('[data-aid]')?.dataset.aid); const k = e.target.dataset.ak; if (!a || !k) return;
+  mutate(() => { a[k] = k==='name' ? (e.target.value.trim() || a.name) : e.target.value; }); });
+$('zoneList').addEventListener('click', async e => { const id = e.target.closest('[data-adel]')?.dataset.adel; if (!id) return; const a = getA(id);
+  if (await ask('Slet område?', `“${a.name}” slettes. Bordene og medarbejderne bliver stående.`)) { mutate(() => { state.areas = state.areas.filter(x => x.id !== id); }); } });
+
+
+/* ---------- Frie tekster på tegningen ---------- */
+const TXT_COLORS = ['#1b1b1a','#2f6fd6','#c8424f','#3d9a6a','#d0832b','#8b5cc7','#6b7280'];
+const getT = id => state.labels.find(l => l.id === id);
+let tEdit = null, tColor = null;
+function renderTexts(){
+  $('txtG').innerHTML = state.labels.map(l => { const size = l.size || 11, w = Math.max(20, String(l.text).length * size * 0.56 + 8), h = size * 1.35;
+    const fill = l.color && l.color !== '#1b1b1a' ? esc(l.color) : 'var(--ink)';
+    return `<g class="utxt${tEdit && tEdit.l.id === l.id ? ' sel' : ''}" data-tid="${esc(l.id)}"><rect x="${r1(l.x-10)}" y="${r1(l.y-size-7)}" width="${r1(w+12)}" height="${r1(h+12)}" rx="4" fill="rgba(0,0,0,0)"/><text x="${l.x}" y="${l.y}" style="font-size:${size}px;font-weight:${l.bold?700:400};fill:${fill}">${esc(l.text)}</text></g>`; }).join('');
+}
+function openText(l, isNew){
+  tEdit = { l, isNew }; tColor = l.color || TXT_COLORS[0];
+  $('tTitle').textContent = isNew ? 'Ny tekst' : 'Rediger tekst'; $('tText').value = l.text || ''; $('tSize').value = String(l.size || 11); $('tBold').checked = !!l.bold;
+  $('tDel').classList.toggle('hidden', isNew); renderTSw(); renderTexts();
+  $('txtM').classList.remove('hidden'); setTimeout(() => { $('tText').focus(); $('tText').select(); }, 30);
+}
+function renderTSw(){ $('tSw').innerHTML = TXT_COLORS.map(c => `<button type="button" data-c="${c}" aria-label="Farve ${c}" style="width:32px;height:32px;min-height:32px;padding:0;border-radius:50%;background:${c};border:3px solid ${c===tColor?'var(--acc)':'transparent'};outline:1px solid var(--line)"></button>`).join(''); }
+$('tSw').addEventListener('click', e => { const c = e.target.closest('[data-c]')?.dataset.c; if (c) { tColor = c; renderTSw(); } });
+const closeText = () => { $('txtM').classList.add('hidden'); tEdit = null; renderTexts(); };
+$('tSave').onclick = () => { if (!tEdit) return; const { l, isNew } = tEdit, text = $('tText').value.trim(); if (!text) { if (!isNew) $('tDel').click(); else closeText(); return; }
+  mutate(() => { Object.assign(l, { text: text.slice(0, 80), size: Number($('tSize').value) || 11, color: tColor, bold: $('tBold').checked }); if (isNew) state.labels.push(l); }); closeText(); };
+$('tDel').onclick = () => { if (!tEdit) return; const id = tEdit.l.id; mutate(() => { state.labels = state.labels.filter(x => x.id !== id); }); closeText(); toast('Teksten er slettet'); };
+$('tCancel').onclick = closeText;
+backdropClose('txtM', () => closeText());
+$('txtM').addEventListener('keydown', e => { if (e.key === 'Enter') $('tSave').click(); if (e.key === 'Escape') closeText(); });
+$('textBtn').onclick = () => { clearSel(); renderFurn(); renderSelbar(); closePanelMobile();
+  openText({ id:'t'+uid(), text:'', x: r1(snap(vb.x + vb.w/2 - 30)), y: r1(snap(vb.y + vb.h/2)), size:11, color:TXT_COLORS[0], bold:false }, true); };
+
+// Touch (iPad/telefon): browseren kan justere trykpunktet hen på bordet i stedet for stolen. Find derfor nærmeste stol geometrisk.
+function nearSeat(f, e){
+  const T = TYPES[f.type]; if (!T.seats || !T.seats.length) return null;
+  const p = toSvg(e.clientX, e.clientY), lim = 14; // stolens egen størrelse – tryk på selve bordet vælger bordet
+  let best = null, bd = Infinity; T.seats.forEach((_, i) => { const w = seatWorld(f, i), d = Math.hypot(w.x-p.x, w.y-p.y); if (d < bd) { bd = d; best = i; } });
+  return bd <= lim ? best : null;
+}
+// En dialog lukkes kun ved tryk på baggrunden, hvis trykket også startede dér.
+// (På iPad/touch sender browseren et "klik" efter tap'et, som ellers ville lukke dialogen, der lige er åbnet.)
+function backdropClose(id, fn){ const el = $(id); let down = false;
+  el.addEventListener('pointerdown', e => { down = e.target === el; });
+  el.addEventListener('click', e => { if (e.target === el && down) fn(); down = false; }); }
+// Undertryk det syntetiske klik efter touch på tegningen
+svg.addEventListener('touchend', e => { if (e.cancelable) e.preventDefault(); }, { passive:false });
+// "Spøgelsesklik" på touch: et tap, der åbner en dialog, efterfølges af et klik på samme sted, som ellers kunne
+// ramme en knap i den nyåbnede dialog. Ved touch ignoreres klik i en dialog inden for 350 ms efter, at den er åbnet.
+let modalOpenedAt = 0;
+new MutationObserver(rs => { for (const r of rs) if (!r.target.classList.contains('hidden')) modalOpenedAt = performance.now(); })
+  .observe(document.body, { attributes:true, attributeFilter:['class'], subtree:true });
+let lastPointer = 'mouse'; document.addEventListener('pointerdown', e => { lastPointer = e.pointerType; }, true);
+document.addEventListener('click', e => { if (lastPointer === 'touch' && performance.now() - modalOpenedAt < 350 && e.target.closest('.modal')) { e.stopPropagation(); e.preventDefault(); } }, true);
+/* ---------- Pointer: træk møbler, tryk på stole, pan og pinch ---------- */
+const ptrs = new Map(); let g = null, pinch = null;
+svg.addEventListener('pointerdown', e => {
+  if (e.button > 0) return;
+  try { svg.setPointerCapture(e.pointerId); } catch(_){}
+  ptrs.set(e.pointerId, { x:e.clientX, y:e.clientY });
+  if (ptrs.size === 2) { const [a,b] = [...ptrs.values()]; pinch = { d:Math.hypot(a.x-b.x,a.y-b.y), m:{x:(a.x+b.x)/2,y:(a.y+b.y)/2} }; if (g && g.type==='furn' && g.moved) { save(); renderAll(); } g = null; return; }
+  const fEl = e.target.closest('.f'), sEl = e.target.closest('.seat');
+  const aL = e.target.closest('.alabel'), aH = e.target.closest('.ahandle');
+  if (drawMode) { g = { type:'draw', p0:toSvg(e.clientX,e.clientY), sx:e.clientX, sy:e.clientY, moved:false }; }
+  else if (aH) { const a = getA(aH.dataset.aid); g = { type:'aresize', a, p0:toSvg(e.clientX,e.clientY), o:{w:a.w,h:a.h}, sx:e.clientX, sy:e.clientY, moved:false }; }
+  else if (e.target.closest('.utxt') && !drawMode) { const l = getT(e.target.closest('.utxt').dataset.tid); g = { type:'tmove', l, p0:toSvg(e.clientX,e.clientY), o:{x:l.x,y:l.y}, sx:e.clientX, sy:e.clientY, moved:false }; }
+  else if (aL) { const a = getA(aL.dataset.aid); g = { type:'amove', a, p0:toSvg(e.clientX,e.clientY), o:{x:a.x,y:a.y}, sx:e.clientX, sy:e.clientY, moved:false }; }
+  else if (e.target.closest('.rhandle')) { const L = selList(), c = selCenter(L), p = toSvg(e.clientX,e.clientY);
+    g = { type:'rot', L, c, a0: Math.atan2(p.y-c.y, p.x-c.x), o: L.map(f => ({ x:f.x, y:f.y, r:f.r })), sx:e.clientX, sy:e.clientY, moved:false }; }
+  else if (fEl) { const f = getF(fEl.dataset.id); g = { type:'furn', f, seat: sEl ? +sEl.dataset.i : nearSeat(f, e), add: e.shiftKey || e.ctrlKey || e.metaKey || multiMode, sx:e.clientX, sy:e.clientY, p0:toSvg(e.clientX,e.clientY), moved:false }; }
+  else g = { type:'pan', sx:e.clientX, sy:e.clientY, v0:{...vb}, k:upp(), moved:false };
+});
+svg.addEventListener('pointermove', e => {
+  if (!ptrs.has(e.pointerId)) return;
+  ptrs.set(e.pointerId, { x:e.clientX, y:e.clientY });
+  if (pinch && ptrs.size >= 2) {
+    const [a,b] = [...ptrs.values()]; const d = Math.hypot(a.x-b.x,a.y-b.y), m = {x:(a.x+b.x)/2,y:(a.y+b.y)/2};
+    const k = upp(); vb.x -= (m.x-pinch.m.x)*k; vb.y -= (m.y-pinch.m.y)*k; applyVB();
+    if (d > 0) zoomAt(m.x, m.y, pinch.d/d); pinch = { d, m }; return;
+  }
+  if (!g) return;
+  const dx = e.clientX-g.sx, dy = e.clientY-g.sy;
+  if (!g.moved && Math.hypot(dx,dy) < 5) return;
+  if (!g.moved) { g.moved = true; if (g.type==='furn') { pushUndo(); if (!selIds().includes(g.f.id)) selectF(g.f, false); g.L = selList(); g.o = g.L.map(f => ({ x:f.x, y:f.y })); renderSelbar(); } else if (g.type==='rot') pushUndo(); else if (g.type==='amove'||g.type==='aresize'||g.type==='tmove') { pushUndo(); if (g.a) selArea = g.a.id; } else if (g.type==='pan') svg.style.cursor='grabbing'; }
+  if (g.type==='draw') { const p = toSvg(e.clientX,e.clientY), r = $('drawPrev');
+    r.setAttribute('x', Math.min(p.x,g.p0.x)); r.setAttribute('y', Math.min(p.y,g.p0.y)); r.setAttribute('width', Math.abs(p.x-g.p0.x)); r.setAttribute('height', Math.abs(p.y-g.p0.y)); r.classList.remove('hidden'); g.p1 = p; return; }
+  if (g.type==='tmove') { const p = toSvg(e.clientX,e.clientY); g.l.x = r1(snap(g.o.x+p.x-g.p0.x)); g.l.y = r1(snap(g.o.y+p.y-g.p0.y)); renderTexts(); return; }
+  if (g.type==='amove') { const p = toSvg(e.clientX,e.clientY); g.a.x = r1(snap(g.o.x+p.x-g.p0.x)); g.a.y = r1(snap(g.o.y+p.y-g.p0.y)); renderZones(); return; }
+  if (g.type==='aresize') { const p = toSvg(e.clientX,e.clientY); g.a.w = r1(Math.max(30, snap(g.o.w+p.x-g.p0.x))); g.a.h = r1(Math.max(30, snap(g.o.h+p.y-g.p0.y))); renderZones(); return; }
+  if (g.type==='furn') { const p = toSvg(e.clientX,e.clientY); const i0 = g.L.indexOf(g.f);
+    const dxs = snap(g.o[i0].x+p.x-g.p0.x) - g.o[i0].x, dys = snap(g.o[i0].y+p.y-g.p0.y) - g.o[i0].y;
+    g.L.forEach((f,i) => { f.x = r1(g.o[i].x+dxs); f.y = r1(g.o[i].y+dys); }); renderFurn(); }
+  else if (g.type==='rot') { const p = toSvg(e.clientX,e.clientY); let d = (Math.atan2(p.y-g.c.y, p.x-g.c.x) - g.a0) * 180/Math.PI;
+    d = snapOn ? Math.round(d/15)*15 : Math.round(d); rotateList(g.L, d, g.c, g.o); renderFurn(); renderSelbar(); }
+  else { vb.x = g.v0.x - dx*g.k; vb.y = g.v0.y - dy*g.k; applyVB(); }
+});
+function endPtr(e){
+  ptrs.delete(e.pointerId); svg.style.cursor='';
+  if (pinch) { if (ptrs.size < 2) pinch = null; g = null; return; }
+  if (!g) return;
+  if (g.type==='draw') { $('drawPrev').classList.add('hidden'); const a = g.p0, b = g.p1;
+    if (g.moved && b && Math.abs(b.x-a.x) > 15 && Math.abs(b.y-a.y) > 15) { setDraw(false);
+      const na = { id:'a'+uid(), name:'', color:AREA_COLORS[state.areas.length % AREA_COLORS.length], x:r1(snap(Math.min(a.x,b.x))), y:r1(snap(Math.min(a.y,b.y))), w:r1(snap(Math.abs(b.x-a.x))), h:r1(snap(Math.abs(b.y-a.y))) };
+      setTimeout(() => openArea(na, true), 60); } // åbnes efter træk-gestussen er helt afsluttet (touch)
+    g = null; return; }
+  if (g.type==='tmove') { if (g.moved) { save(); renderAll(); } else openText(g.l, false); g = null; return; }
+  if (g.type==='amove' || g.type==='aresize') { if (g.moved) { save(); renderAll(); } else { selArea = g.a.id; clearSel(); renderFurn(); renderSelbar(); renderZones(); openArea(g.a, false); } g = null; return; }
+  if (!g.moved) {
+    if (g.type==='furn') { if (g.add) { selectF(g.f, true); renderFurn(); renderSelbar(); } else { const inSel = selIds().includes(g.f.id) && selIds().length > 1; if (!inSel) selectF(g.f, false); if (g.seat != null) seatTap(g.f, g.seat); else { if (inSel && multi.size) selectF(g.f, false); renderFurn(); renderSelbar(); } } }
+    else { clearSel(); multiMode = false; if (selArea) { selArea = null; renderZones(); } if (armed) { armed = null; renderEmployees(); } renderFurn(); renderSelbar(); }
+  } else if (g.type==='furn' || g.type==='rot') { save(); renderAll(); }
+  g = null;
+}
+svg.addEventListener('pointerup', endPtr); svg.addEventListener('pointercancel', endPtr);
+
+/* ---------- Plads-dialog ---------- */
+let mSeat = null;
+function seatTap(f,i){
+  if (armed) { const id = armed; armed = null; mutate(()=>assign(id, f.id, i)); toast('Placeret'); return; }
+  renderFurn(); renderSelbar();
+  mSeat = { fid:f.id, i };
+  const e = empById(f.seats[i]); const z = zoneAt(seatWorld(f,i));
+  $('mTitle').textContent = (e ? 'Rediger plads' : 'Ledig plads') + (z ? ' · ' + z.name : '');
+  $('mIni').value = e?.initials || ''; $('mName').value = e?.name || '';
+  $('mTeam').innerHTML = teamOptions(e?.team || state.teams.find(t => z && t.name.toLowerCase() === z.name.toLowerCase())?.id || '');
+  $('mClear').classList.toggle('hidden', !e);
+  $('modal').classList.remove('hidden'); setTimeout(()=>$('mIni').focus(), 30);
+}
+const closeModal = () => { $('modal').classList.add('hidden'); mSeat = null; };
+$('mIni').addEventListener('input', () => { const m = state.employees.find(e=>e.initials.toLowerCase()===$('mIni').value.trim().toLowerCase()); if (m) { $('mName').value = m.name; $('mTeam').innerHTML = teamOptions(m.team); } });
+$('mSave').onclick = () => {
+  const ini = $('mIni').value.trim().toUpperCase(); if (!mSeat) return;
+  const { fid, i } = mSeat; const f = getF(fid); const cur = empById(f.seats[i]);
+  if (!ini) { if (cur) mutate(()=>{ f.seats[i]=null; }); closeModal(); return; }
+  const name = $('mName').value.trim(), team = $('mTeam').value || null;
+  mutate(() => {
+    let e = state.employees.find(x=>x.initials.toUpperCase()===ini);
+    if (!e && cur) e = cur;                     // omdøb den der sidder der
+    if (!e) { e = { id:uid(), initials:ini, name, team }; state.employees.push(e); }
+    e.initials = ini; e.name = name; e.team = team;
+    assign(e.id, fid, i);
+  });
+  closeModal();
+};
+$('mClear').onclick = () => { if (!mSeat) return; const f = getF(mSeat.fid), i = mSeat.i; mutate(()=>{ f.seats[i] = null; }); closeModal(); toast('Pladsen er ryddet – medarbejderen står som uplaceret'); };
+$('mCancel').onclick = closeModal;
+backdropClose('modal', () => closeModal());
+$('modal').addEventListener('keydown', e => { if (e.key==='Enter') $('mSave').click(); if (e.key==='Escape') closeModal(); });
+
+/* ---------- Hjælpedialoger ---------- */
+function ask(title, text){ return new Promise(res => { $('cTitle').textContent=title; $('cText').textContent=text; $('confirmM').classList.remove('hidden');
+  const done = v => { $('confirmM').classList.add('hidden'); $('cYes').onclick=$('cNo').onclick=null; res(v); };
+  $('cYes').onclick = () => done(true); $('cNo').onclick = () => done(false); }); }
+let tT; function toast(t){ $('toast').textContent=t; $('toast').classList.remove('hidden'); clearTimeout(tT); tT=setTimeout(()=>$('toast').classList.add('hidden'),2200); }
+$('oClose').onclick = () => $('outM').classList.add('hidden');
+
+/* ---------- Valgt møbel ---------- */
+$('selbar').addEventListener('click', e => {
+  const a = e.target.closest('button')?.dataset.a; if (!a) return;
+  if (a==='multi') { multiMode = !multiMode; if (multiMode && !multi.size) selIds().forEach(id => multi.add(id)); renderSelbar(); toast(multiMode ? 'Tryk på de møbler, der skal med' : 'Vælg flere er slået fra'); return; }
+  const L = selList(); if (!L.length) return;
+  if (a==='rl') mutate(()=>rotateList(L, -90));
+  if (a==='rr') mutate(()=>rotateList(L, 90));
+  if (a==='r15') mutate(()=>rotateList(L, 15));
+  if (a==='dup') duplicate(L);
+  if (a==='del') delFurn(L);
+  if (a==='group') groupSel(L);
+  if (a==='ungroup') ungroupSel(L);
+  if (a==='split2') splitF(L[0], 'two');
+  if (a==='split1') splitF(L[0], 'singles');
+});
+function selCenter(L){ let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity; for (const f of L) { const T = TYPES[f.type]; x0=Math.min(x0,f.x); y0=Math.min(y0,f.y); x1=Math.max(x1,f.x+T.w); y1=Math.max(y1,f.y+T.h); } return { x:(x0+x1)/2, y:(y0+y1)/2 }; }
+function rotateList(L, deg, c, orig){
+  c = c || selCenter(L); const a = deg*Math.PI/180, cs = Math.cos(a), sn = Math.sin(a);
+  L.forEach((f,i) => { const T = TYPES[f.type], o = orig ? orig[i] : { x:f.x, y:f.y, r:f.r };
+    const fx = o.x+T.w/2-c.x, fy = o.y+T.h/2-c.y, nx = c.x + fx*cs - fy*sn, ny = c.y + fx*sn + fy*cs;
+    f.x = r1(nx - T.w/2); f.y = r1(ny - T.h/2); f.r = r1(((o.r + deg) % 360 + 360) % 360); });
+}
+function worldBox(L){ let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
+  for (const f of L) { const T = TYPES[f.type], [bx,by,bw,bh] = T.bb, a = f.r*Math.PI/180, cx = f.x+T.w/2, cy = f.y+T.h/2;
+    for (const [px,py] of [[bx,by],[bx+bw,by],[bx,by+bh],[bx+bw,by+bh]]) { const lx = px-T.w/2, ly = py-T.h/2, X = cx+lx*Math.cos(a)-ly*Math.sin(a), Y = cy+lx*Math.sin(a)+ly*Math.cos(a);
+      x0=Math.min(x0,X); y0=Math.min(y0,Y); x1=Math.max(x1,X); y1=Math.max(y1,Y); } }
+  return { x0, y0, x1, y1 }; }
+function renderSelTop(){
+  const L = selList(); if (!L.length || armed) { $('selTop').innerHTML = ''; return; }
+  const b = worldBox(L), cx = r1((b.x0+b.x1)/2), k = Math.max(0.6, upp());
+  let s = L.length > 1 ? `<rect x="${r1(b.x0-4)}" y="${r1(b.y0-4)}" width="${r1(b.x1-b.x0+8)}" height="${r1(b.y1-b.y0+8)}" rx="6" fill="none" stroke="var(--acc)" stroke-width="${r1(1.2*k)}" stroke-dasharray="${r1(6*k)} ${r1(4*k)}" pointer-events="none"/>` : '';
+  const hy = r1(b.y0 - 22*k);
+  s += `<g class="rhandle" style="cursor:grab"><line x1="${cx}" y1="${r1(b.y0-4)}" x2="${cx}" y2="${hy}" stroke="var(--acc)" stroke-width="${r1(1.2*k)}"/><circle cx="${cx}" cy="${hy}" r="${r1(11*k)}" fill="rgba(0,0,0,0)"/><circle cx="${cx}" cy="${hy}" r="${r1(6*k)}" fill="var(--paper)" stroke="var(--acc)" stroke-width="${r1(1.6*k)}"/><path d="M${r1(cx-3*k)} ${r1(hy-1*k)} a${r1(3*k)} ${r1(3*k)} 0 1 1 ${r1(3*k)} ${r1(3.2*k)}" fill="none" stroke="var(--acc)" stroke-width="${r1(1.1*k)}"/></g>`;
+  $('selTop').innerHTML = s;
+}
+function duplicate(L){
+  if (!Array.isArray(L)) L = [L];
+  const gm = {}, made = L.map(f => ({ ...f, id:'f'+uid(), x:f.x+25, y:f.y+25, seats:f.seats.map(()=>null), g: f.g ? (gm[f.g] ||= 'g'+uid()) : undefined }));
+  if (L.length > 1 && !L[0].g) { const ng = 'g'+uid(); made.forEach(m => m.g = ng); }
+  mutate(()=>state.furniture.push(...made)); multi.clear(); selected = made[0].id; renderAll();
+}
+function delFurn(L){
+  if (!Array.isArray(L)) L = [L]; const ids = new Set(L.map(f => f.id));
+  const n = L.reduce((a,f) => a + f.seats.filter(Boolean).length, 0);
+  mutate(()=>{ state.furniture = state.furniture.filter(x=>!ids.has(x.id)); }); clearSel(); renderAll();
+  toast((L.length > 1 ? `${L.length} møbler slettet` : 'Slettet') + (n ? ` – ${n} medarbejder(e) er nu uplaceret` : ''));
+}
+function groupSel(L){ if (L.length < 2) return; const ng = 'g'+uid(); mutate(()=>L.forEach(f => f.g = ng)); multi.clear(); multiMode = false; selected = L[0].id; renderAll(); toast(`${L.length} møbler er samlet i en klynge – de flyttes og roteres nu sammen`); }
+function ungroupSel(L){ mutate(()=>L.forEach(f => { delete f.g; })); multi.clear(); L.forEach(f => multi.add(f.id)); renderAll(); toast('Klyngen er opløst – møblerne kan nu flyttes hver for sig'); }
+const SPLITS = {
+  bord4:  { two:[['bord2',0,-30,0,[0,2]],['bord2',0,30,0,[1,3]]], singles:[['enkelt',-12.5,-30,0,[0]],['enkelt',-12.5,30,0,[1]],['enkelt',12.5,-30,180,[2]],['enkelt',12.5,30,180,[3]]] },
+  bord2:  { singles:[['enkelt',-12.5,0,0,[0]],['enkelt',12.5,0,180,[1]]] },
+  bord2r: { singles:[['enkelt',0,-30,180,[0]],['enkelt',0,30,180,[1]]] },
+};
+function splitF(f, mode){
+  const plan = SPLITS[f.type]?.[mode]; if (!plan) return;
+  const T = TYPES[f.type], cx = f.x+T.w/2, cy = f.y+T.h/2, a = f.r*Math.PI/180;
+  const parts = plan.map(([type,ox,oy,dr,si]) => { const Tn = TYPES[type], X = cx+ox*Math.cos(a)-oy*Math.sin(a), Y = cy+ox*Math.sin(a)+oy*Math.cos(a);
+    return { id:'f'+uid(), type, x:r1(X-Tn.w/2), y:r1(Y-Tn.h/2), r:r1((f.r+dr)%360), seats: si.map(i => f.seats[i] || null) }; });
+  mutate(()=>{ const i = state.furniture.indexOf(f); state.furniture.splice(i, 1, ...parts); });
+  multi.clear(); parts.forEach(p => multi.add(p.id)); selected = parts[0].id; renderAll();
+  toast(`Opdelt i ${parts.length} borde – initialerne er bevaret`);
+}
+$('addList').innerHTML = $('palette').innerHTML;
+$('addBtn').onclick = () => { $('addbar').classList.toggle('hidden'); };
+$('addClose').onclick = () => $('addbar').classList.add('hidden');
+$('addbar').addEventListener('click', e => { if (e.target.closest('[data-add]')) $('addbar').classList.add('hidden'); });
+[$('palette'), $('addbar')].forEach(el => el.addEventListener('click', e => {
+  const k = e.target.closest('[data-add]')?.dataset.add; if (!k) return; const T = TYPES[k];
+  const n = { id:'f'+uid(), type:k, x:r1(snap(vb.x+vb.w/2-T.w/2)), y:r1(snap(vb.y+vb.h/2-T.h/2)), r:0, seats:(T.seats||[]).map(()=>null) };
+  mutate(()=>state.furniture.push(n)); selected = n.id; renderAll(); closePanelMobile(); toast(T.name + ' tilføjet – træk den på plads');
+}));
+
+/* ---------- Medarbejdere ---------- */
+function addEmp(ini, name, team){
+  ini = ini.trim().toUpperCase(); if (!ini) return false;
+  if (state.employees.some(e=>e.initials===ini)) { toast(ini + ' findes allerede'); return false; }
+  state.employees.push({ id:uid(), initials:ini, name:name.trim(), team: team||null }); return true;
+}
+$('eAdd').onclick = () => { const ini=$('eIni').value; if (!ini.trim()) { $('eIni').focus(); return; }
+  pushUndo(); if (addEmp(ini, $('eName').value, $('eTeam').value)) { $('eIni').value=''; $('eName').value=''; save(); renderAll(); $('eIni').focus(); } else undo.pop(), updUndo(); };
+[$('eIni'),$('eName')].forEach(i=>i.addEventListener('keydown',e=>{ if(e.key==='Enter') $('eAdd').click(); }));
+$('onlyFree').onchange = renderEmployees; $('showZones').onchange = renderZones;
+$('bulkBtn').onclick = () => {
+  const lines = $('bulk').value.split('\n').map(l=>l.trim()).filter(Boolean); if (!lines.length) return;
+  let n = 0;
+  mutate(() => { for (const l of lines) { const [ini='',name='',team=''] = l.split(/[;\t,]/).map(s=>s.trim());
+    let t = null; if (team) { t = state.teams.find(x=>x.name.toLowerCase()===team.toLowerCase()); if (!t) { t = { id:'t'+uid(), name:team, color:PALETTE[state.teams.length%PALETTE.length] }; state.teams.push(t); } }
+    if (addEmp(ini, name, t?.id)) n++; } });
+  $('bulk').value=''; toast(`${n} medarbejdere tilføjet`);
+};
+$('empList').addEventListener('click', async e => {
+  const del = e.target.closest('[data-del]');
+  if (del) { const em = empById(del.dataset.del); if (await ask('Slet medarbejder?', `${em.initials} fjernes fra listen og fra sin plads.`)) mutate(()=>{ state.employees = state.employees.filter(x=>x.id!==em.id); for (const f of state.furniture) f.seats = f.seats.map(s=>s===em.id?null:s); }); return; }
+  if (e.target.closest('.handle')) return;
+  const li = e.target.closest('.emp'); if (!li) return;
+  armed = armed === li.dataset.id ? null : li.dataset.id; clearSel();
+  renderFurn(); renderEmployees(); renderSelbar(); if (armed) closePanelMobile();
+});
+$('armCancel').onclick = () => { armed = null; renderFurn(); renderEmployees(); renderSelbar(); };
+// træk fra listen ud på en stol
+let ghost = null, hov = null;
+$('empList').addEventListener('pointerdown', e => {
+  const h = e.target.closest('.handle'); if (!h) return; e.preventDefault();
+  const em = empById(h.closest('.emp').dataset.id);
+  ghost = document.createElement('div'); ghost.textContent = em.initials;
+  Object.assign(ghost.style, { position:'fixed', zIndex:70, pointerEvents:'none', width:'34px', height:'34px', borderRadius:'50%', background:colorOf(em), color:'#fff', font:'700 13px sans-serif', display:'grid', placeItems:'center', boxShadow:'0 4px 14px rgba(0,0,0,.3)', left:(e.clientX-17)+'px', top:(e.clientY-17)+'px' });
+  document.body.appendChild(ghost); ghost.dataset.id = em.id;
+  if (matchMedia('(max-width:820px)').matches) $('panel').style.opacity = '.25';
+  const mv = ev => { ghost.style.left=(ev.clientX-17)+'px'; ghost.style.top=(ev.clientY-17)+'px';
+    const s = document.elementFromPoint(ev.clientX,ev.clientY)?.closest?.('.seat'); if (hov && hov!==s) hov.classList.remove('hov'); hov = s; if (s) s.classList.add('hov'); };
+  const up = ev => { window.removeEventListener('pointermove',mv); window.removeEventListener('pointerup',up); window.removeEventListener('pointercancel',up);
+    $('panel').style.opacity = ''; const id = ghost.dataset.id; ghost.remove(); ghost = null;
+    const s = document.elementFromPoint(ev.clientX,ev.clientY)?.closest?.('.seat');
+    if (s) { const fid = s.closest('.f').dataset.id; mutate(()=>assign(id, fid, +s.dataset.i)); toast('Placeret'); } hov = null; };
+  window.addEventListener('pointermove',mv); window.addEventListener('pointerup',up); window.addEventListener('pointercancel',up);
+});
+
+/* ---------- Teams ---------- */
+$('teamList').addEventListener('change', e => { const row = e.target.closest('.team'); const t = state.teams.find(x=>x.id===row.dataset.id); const k = e.target.dataset.k; if (!t||!k) return; mutate(()=>{ t[k] = k==='name' ? (e.target.value.trim()||t.name) : e.target.value; }); });
+$('teamList').addEventListener('click', async e => { const b = e.target.closest('[data-tdel]'); if (!b) return; const t = state.teams.find(x=>x.id===b.dataset.tdel);
+  if (await ask('Slet team?', `${t.name} slettes. Medarbejderne beholdes uden team.`)) mutate(()=>{ state.teams = state.teams.filter(x=>x!==t); state.employees.forEach(m=>{ if (m.team===t.id) m.team=null; }); }); });
+$('teamAdd').onclick = () => mutate(()=>state.teams.push({ id:'t'+uid(), name:'Nyt team', color:PALETTE[state.teams.length%PALETTE.length] }));
+
+/* ---------- Scenarier ---------- */
+$('scnSave').onclick = async () => { const n = $('scnName').value.trim(); if (!n) { $('scnName').focus(); return; } const s = scenarios();
+  if (s[n] && !(await ask('Overskriv?', `Der findes allerede et scenarie med navnet “${n}”.`))) return;
+  s[n] = { state: JSON.parse(JSON.stringify(state)), ts: fmtTime(Date.now()) };
+  $('scnName').value=''; renderScenarios(); dirty = true; writeDraft(); updSave(); if (art) await saveNow(true); toast(art ? `Scenarie “${n}” gemt` : `Scenarie “${n}” gemt – tryk Gem for at gemme det i filen`); };
+$('scnList').addEventListener('click', async e => { const s = scenarios();
+  const l = e.target.closest('[data-load]')?.dataset.load; if (l && s[l] && valid(s[l].state)) { mutate(()=>{ state = normalize(JSON.parse(JSON.stringify(s[l].state))); }); clearSel(); renderAll(); toast(`“${l}” indlæst – Fortryd virker`); }
+  const d = e.target.closest('[data-sdel]')?.dataset.sdel; if (d && await ask('Slet scenarie?', `“${d}” slettes.`)) { delete s[d]; renderScenarios(); dirty = true; writeDraft(); updSave(); if (art) await saveNow(true); } });
+
+/* ---------- Eksport ---------- */
+let dlNS = null; (async () => { try { dlNS = await window.claude?.use?.('downloads'); } catch(_){} })();
+async function offer(filename, data, fallback){
+  if (dlNS) { try { await dlNS.save({ filename, data }); return; } catch(err){ if (err?.code==='declined') return; } }
+  if (!window.claude) { // kører som almindelig fil på pc'en: normal download
+    try { const blob = data instanceof Blob ? data : new Blob([data], { type:'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 4000); toast('Filen er gemt i Overførsler'); return; } catch(_){}
+  }
+  fallback();
+}
+function planPNG(){ return new Promise((res,rej) => {
+  const c = svg.cloneNode(true); const B = planBounds(), S = Math.min(2, 4200 / B.w);
+  c.setAttribute('viewBox', `${B.x} ${B.y-30} ${B.w} ${B.h+30}`); c.setAttribute('width', B.w*S); c.setAttribute('height', (B.h+30)*S);
+  c.querySelectorAll('.selbox,#grid').forEach(n=>n.remove()); if (c.querySelector('#bgImg.hidden')) c.querySelector('#bgImg').remove(); else c.querySelector('#bgImg')?.removeAttribute('class'); c.querySelectorAll('.target').forEach(n=>n.classList.remove('target'));
+  const st = document.createElementNS('http://www.w3.org/2000/svg','style');
+  st.textContent = `.paper,.desk,.chair,.col{fill:#fff}.wall{stroke:#1b1b1a;stroke-width:1.7;fill:none}.thin,.door,.dl,.plant{stroke:#1b1b1a;stroke-width:.8;fill:none}.col,.desk,.chair{stroke:#1b1b1a;stroke-width:.9}.lbl{font:11px Georgia,serif;fill:#1b1b1a}.lbl2{font:12px Arial,sans-serif;fill:#1b1b1a}.cnt{font:600 10px Arial,sans-serif;fill:#1f4e8c}.fhit,.hit{fill:none}.badge{stroke:#fff;stroke-width:1.2}.ini{font:700 8.5px Arial,sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central}.zone{fill:#1f4e8c;fill-opacity:.05;stroke:#1f4e8c;stroke-dasharray:5 4}.ttl{font:600 18px Georgia,serif;fill:#1b1b1a}.alt{font:600 9.5px Arial,sans-serif;fill:#fff}.utxt text{font-family:Georgia,serif}`;
+  c.querySelectorAll('.utxt text').forEach(t => { t.style.fill = t.style.fill.includes('var(') ? '#1b1b1a' : t.style.fill; });
+  c.querySelectorAll('.ahandle,#drawPrev').forEach(n=>n.remove());
+  c.insertBefore(st, c.firstChild);
+  const t = document.createElementNS('http://www.w3.org/2000/svg','text'); t.setAttribute('class','ttl'); t.setAttribute('x',B.x+10); t.setAttribute('y',B.y-8); t.setAttribute('style', `font-size:${Math.max(18, B.w/80)}px`);
+  t.textContent = planTitle() + ' · ' + new Date().toLocaleDateString('da-DK'); c.appendChild(t);
+  const img = new Image();
+  img.onload = () => { const cv = document.createElement('canvas'); cv.width = B.w*S; cv.height = (B.h+30)*S; const x = cv.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,cv.width,cv.height); x.drawImage(img,0,0); res(cv); };
+  img.onerror = rej; img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(c));
+}); }
+$('pngBtn').onclick = async () => {
+  let cv; try { cv = await planPNG(); } catch(e){ toast('Billedet kunne ikke laves'); return; }
+  const blob = await new Promise(r=>cv.toBlob(r,'image/png'));
+  offer(fileBase() + '.png', blob, () => {
+    $('oTitle').textContent = 'Plantegning som billede'; $('oText').textContent = 'Tryk og hold på billedet (mobil) eller højreklik (computer) for at gemme det.';
+    $('oBody').innerHTML = `<img alt="Plantegning" src="${cv.toDataURL('image/png')}">`; $('oCopy').classList.add('hidden'); $('outM').classList.remove('hidden'); });
+};
+$('jsonBtn').onclick = () => {
+  const data = JSON.stringify({ app:'sph-indretning', version:1, saved:new Date().toLocaleString('da-DK'), state, scenarios:scen, background:bg }, null, 1);
+  const d = new Date(), p2 = n => String(n).padStart(2,'0');
+  offer(`${fileBase()}-${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}.json`, data, () => {
+    $('oTitle').textContent = 'Eksportér plan'; $('oText').textContent = 'Kopiér teksten og gem den som en .json-fil.';
+    $('oBody').innerHTML = '<textarea id="oTa" rows="8" readonly></textarea>'; $('oTa').value = data;
+    $('oCopy').classList.remove('hidden'); $('oCopy').onclick = async () => { try { await navigator.clipboard.writeText(data); toast('Kopieret'); } catch(_){ $('oTa').select(); toast('Markeret – kopiér manuelt'); } };
+    $('outM').classList.remove('hidden'); });
+};
+async function importText(text, name){
+  let j, s; try { j = JSON.parse(text); s = j.state || j; if (!valid(s)) throw 0; } catch(_) { toast('Filen kunne ikke læses som en indretningsplan'); return false; }
+  s.furniture = s.furniture.filter(f=>TYPES[f.type]).map(f=>({ ...f, seats:(TYPES[f.type].seats||[]).map((_,i)=>f.seats?.[i]||null) }));
+  if (dirty && !(await ask('Åbn plan?', `“${name}” erstatter den plan, du har åben nu, og den er ikke gemt. Fortryd virker bagefter.`))) return false;
+  normalize(s); if ('background' in j) setBg(validBg(j.background));
+  mutate(()=>{ state = s; if (j.scenarios && typeof j.scenarios === 'object') scen = { ...scen, ...j.scenarios }; }); clearSel(); renderAll(); renderScenarios(); fit();
+  toast(`“${name}” er åbnet`); return true;
+}
+async function importFile(e){ const file = e.target.files[0]; if (!file) return;
+  if (await importText(await file.text(), file.name) && !art) { fileHandle = null; fileName = file.name; markFileSaved(); } e.target.value=''; }
+$('jsonIn').onchange = importFile; $('jsonTopIn').onchange = importFile;
+$('wipeBtn').onclick = async () => {
+  if (!(await ask('Ryd data i denne browser?', 'Den midlertidige kopi af planen, medarbejderne, scenarierne og baggrundsbilledet slettes fra denne browser, og siden glemmer den sidst brugte fil. Filer, du har gemt, berøres ikke.'))) return;
+  for (const k of [LS, LS_S, LS_BG, 'sph-help-seen']) { try { localStorage.removeItem(k); } catch(_){} }
+  try { indexedDB.deleteDatabase('sph-indretning'); } catch(_){}
+  dirty = false; location.reload();
+};
+$('resetBtn').onclick = async () => { if (await ask('Nulstil plan?', 'Møblerne sættes tilbage som på tegningen, og alle pladser ryddes. Medarbejdere og teams beholdes. Fortryd virker bagefter.'))
+  mutate(()=>{ state.furniture = initialFurniture(); }); };
+
+/* ---------- Værktøjslinje, panel og taster ---------- */
+$('undoBtn').onclick = doUndo; $('redoBtn').onclick = doRedo; $('fitBtn').onclick = fit;
+$('zoomIn').onclick = () => zoomCenter(1/1.25); $('zoomOut').onclick = () => zoomCenter(1.25);
+$('gridBtn').onclick = () => { $('grid').classList.toggle('hidden'); $('gridBtn').classList.toggle('on'); };
+$('snapBtn').onclick = () => { snapOn = !snapOn; $('snapBtn').classList.toggle('on', snapOn); };
+$('panelBtn').onclick = () => $('panel').classList.toggle('open');
+function closePanelMobile(){ if (matchMedia('(max-width:820px)').matches) $('panel').classList.remove('open'); }
+document.addEventListener('keydown', e => {
+  if (e.target.matches('input,textarea,select') || !$('modal').classList.contains('hidden')) return;
+  const L = selList(), f = L[0], mod = e.ctrlKey || e.metaKey;
+  if (mod && e.key.toLowerCase()==='s') { e.preventDefault(); e.shiftKey ? saveToFile(true) : $('saveBtn').click(); }
+  else if (mod && e.key.toLowerCase()==='o') { e.preventDefault(); openFromFile(); }
+  else if (mod && e.key.toLowerCase()==='z') { e.preventDefault(); e.shiftKey ? doRedo() : doUndo(); }
+  else if (mod && e.key.toLowerCase()==='y') { e.preventDefault(); doRedo(); }
+  else if (mod && e.key.toLowerCase()==='d' && f) { e.preventDefault(); duplicate(L); }
+  else if (mod && e.key.toLowerCase()==='g' && f) { e.preventDefault(); e.shiftKey ? ungroupSel(L) : groupSel(L); }
+  else if (!f) { if (e.key==='Escape') { if (drawMode) setDraw(false); else if (armed) $('armCancel').click(); else if (selArea) { selArea=null; renderZones(); } } }
+  else if (e.key==='Delete' || e.key==='Backspace') { e.preventDefault(); delFurn(L); }
+  else if (e.key.toLowerCase()==='r') mutate(()=>rotateList(L, e.shiftKey ? -90 : 90));
+  else if (e.key==='Escape') { clearSel(); multiMode = false; renderFurn(); renderSelbar(); }
+  else if (e.key.startsWith('Arrow')) { e.preventDefault(); const s = e.shiftKey ? M/2 : GRID; mutate(()=>L.forEach(f => { if(e.key==='ArrowLeft')f.x-=s; if(e.key==='ArrowRight')f.x+=s; if(e.key==='ArrowUp')f.y-=s; if(e.key==='ArrowDown')f.y+=s; f.x=r1(f.x); f.y=r1(f.y); })); }
+});
+
+
+/* ---------- Grundplan: egen tegning, baggrund og titel ---------- */
+const planTitle = () => state.plan ? (state.plan.title || 'Plantegning') : SITE.title;
+const fileBase = () => 'indretningsplan-' + (planTitle().toLowerCase().replace(/[æ]/g,'ae').replace(/[ø]/g,'oe').replace(/[å]/g,'aa').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40) || 'plan');
+function planBounds(){
+  let b = null;
+  const add = (x,y,w,h) => { if (!b) b = {x0:x,y0:y,x1:x+w,y1:y+h}; else { b.x0=Math.min(b.x0,x); b.y0=Math.min(b.y0,y); b.x1=Math.max(b.x1,x+w); b.y1=Math.max(b.y1,y+h); } };
+  if (!state.plan) add(SITE.bounds.x, SITE.bounds.y, SITE.bounds.w, SITE.bounds.h);
+  else if (state.plan.w) add(-M*0.6, -M*0.6, (state.plan.w+1.2)*M, (state.plan.h+1.2)*M);
+  if (bg && state.plan) add(bg.x, bg.y, bg.w, bg.h);
+  if (state.plan) for (const f of state.furniture) add(f.x-15, f.y-15, TYPES[f.type].w+30, TYPES[f.type].h+30);
+  if (!b) return { ...SITE.bounds };
+  return { x:r1(b.x0), y:r1(b.y0), w:r1(Math.max(200, b.x1-b.x0)), h:r1(Math.max(150, b.y1-b.y0)) };
+}
+function buildCustom(pl){
+  const P = [], n = v => r1(Number(v)*M);
+  for (const [a,b,c,d] of pl.walls||[]) P.push(`<line class="wall" x1="${n(a)}" y1="${n(b)}" x2="${n(c)}" y2="${n(d)}"/>`);
+  for (const [a,b,c,d] of pl.lines||[]) P.push(`<line class="thin" x1="${n(a)}" y1="${n(b)}" x2="${n(c)}" y2="${n(d)}"/>`);
+  for (const [x,y,w,h] of pl.rects||[]) P.push(`<rect class="thin" x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}"/>`);
+  for (const [cx,cy,r,a0,a1] of pl.arcs||[]) { const R = n(r), A0 = a0*Math.PI/180, A1 = a1*Math.PI/180, X = n(cx), Y = n(cy);
+    const large = Math.abs(a1-a0) % 360 > 180 ? 1 : 0, sw = a1 > a0 ? 1 : 0;
+    P.push(`<path class="thin" d="M${r1(X+R*Math.cos(A0))} ${r1(Y+R*Math.sin(A0))} A${R} ${R} 0 ${large} ${sw} ${r1(X+R*Math.cos(A1))} ${r1(Y+R*Math.sin(A1))}"/>`); }
+  for (const [hx,hy,r,a0,dir] of pl.doors||[]) { const X=n(hx), Y=n(hy), R=n(r), a=a0*Math.PI/180, d = dir < 0 ? -1 : 1, b=(a0+90*d)*Math.PI/180;
+    P.push(`<path class="door" d="M${X} ${Y} L${r1(X+R*Math.cos(a))} ${r1(Y+R*Math.sin(a))} A${R} ${R} 0 0 ${d>0?1:0} ${r1(X+R*Math.cos(b))} ${r1(Y+R*Math.sin(b))}"/>`); }
+  for (const [x,y,t] of pl.labels||[]) P.push(`<text class="lbl" x="${n(x)}" y="${n(y)}">${esc(t)}</text>`);
+  $('fixed').innerHTML = P.join('');
+}
+const LS_BG = 'sph-indretning-bg-v1';
+let bg = null, bgMove = false;
+try { bg = validBg(JSON.parse(store.get(LS_BG))); } catch(_){}
+function validBg(b){ return b && typeof b.src === 'string' && b.src.startsWith('data:image/') && [b.x,b.y,b.w,b.h].every(Number.isFinite) && b.w > 0 && b.h > 0 ? { src:b.src, x:b.x, y:b.y, w:b.w, h:b.h, op: Number.isFinite(b.op) ? b.op : 0.45 } : null; }
+function setBg(b){ bg = b; store.set(LS_BG, JSON.stringify(bg)); renderBg(); }
+function renderBg(){
+  const im = $('bgImg');
+  im.classList.toggle('hidden', !bg); $('bgCtl').classList.toggle('hidden', !bg);
+  if (!bg) { im.removeAttribute('href'); return; }
+  if (im.getAttribute('href') !== bg.src) im.setAttribute('href', bg.src);
+  im.setAttribute('x', bg.x); im.setAttribute('y', bg.y); im.setAttribute('width', bg.w); im.setAttribute('height', bg.h); im.setAttribute('opacity', bg.op);
+  $('bgOp').value = Math.round(bg.op*100); if (document.activeElement !== $('bgW')) $('bgW').value = r1(bg.w / M);
+}
+$('bgOp').oninput = () => { if (!bg) return; bg.op = $('bgOp').value/100; renderBg(); };
+$('bgOp').onchange = () => { setBg(bg); dirty = true; writeDraft(); updSave(); };
+$('bgW').onchange = () => { const w = Number($('bgW').value); if (!bg || !(w > 0)) return; const k = w*M / bg.w; bg.w *= k; bg.h *= k; setBg(bg); save(); };
+$('bgMove').onclick = () => { bgMove = !bgMove; $('bgMove').classList.toggle('on', bgMove); $('bgMove').textContent = bgMove ? 'Færdig med at flytte' : 'Flyt baggrund'; if (bgMove) { closePanelMobile(); toast('Træk i tegningen for at flytte baggrundsbilledet'); } };
+$('bgDel').onclick = async () => { if (await ask('Fjern baggrund?', 'Baggrundsbilledet fjernes. Tegning og borde bliver.')) { setBg(null); save(); renderAll(); } };
+$('resetPlanBtn').onclick = async () => { if (!(await ask('Gendan den oprindelige tegning?', `Tegningen, møblerne og områderne sættes tilbage til den oprindelige plan for ${SITE.name}. Medarbejdere og teams beholdes. Fortryd virker bagefter.`))) return;
+  mutate(() => { state.plan = null; state.furniture = initialFurniture(); state.areas = defaultAreas(); }); setBg(null); fit(); };
+// baggrund trækkes med pointeren, når "Flyt baggrund" er slået til
+svg.addEventListener('pointerdown', e => { if (!bgMove || !bg || e.button > 0) return; e.stopImmediatePropagation();
+  try { svg.setPointerCapture(e.pointerId); } catch(_){}
+  const p0 = toSvg(e.clientX, e.clientY), o = { x:bg.x, y:bg.y };
+  const mv = ev => { const p = toSvg(ev.clientX, ev.clientY); bg.x = r1(o.x+p.x-p0.x); bg.y = r1(o.y+p.y-p0.y); renderBg(); };
+  const up = () => { svg.removeEventListener('pointermove', mv, true); svg.removeEventListener('pointerup', up, true); setBg(bg); save(); };
+  svg.addEventListener('pointermove', mv, true); svg.addEventListener('pointerup', up, true);
+}, true);
+
+/* ---------- Ny grundplan fra billede ---------- */
+let sampleNS = null, npBlob = null, npDataURL = null, npDims = null, aiCtl = null;
+(async () => { try { sampleNS = await window.claude?.use?.('sample'); const lim = sampleNS ? await sampleNS.limits().catch(()=>null) : null; if (!lim?.images) sampleNS = null; } catch(_){ sampleNS = null; } })();
+const npMethod = () => document.querySelector('input[name=npM]:checked')?.value || 'copilot';
+function npUpdate(){
+  const m = npMethod();
+  $('cpBox').classList.toggle('hidden', m !== 'copilot');
+  $('npNote').textContent = m === 'claude' ? 'Claude bruger din egen Claude-konto til at læse billedet. Første gang bliver du bedt om lov.'
+    : m === 'copilot' ? 'Billedet her bruges kun som baggrund. Copilot skal have billedet vedhæftet i sin egen chat.' : 'Billedet lægges som baggrund, så du kan placere bordene ovenpå.';
+  $('npGo').textContent = m === 'copilot' ? 'Tegn plan ud fra svaret' : 'Opret plan';
+  $('npGo').disabled = m === 'copilot' ? !$('cpAnswer').value.trim() : !npBlob;
+  $('cpPrompt').value = aiPrompt(num($('npW').value));
+}
+function openNewPlan(){
+  npBlob = null; npDims = null; $('npFile').value = ''; $('npPrev').classList.add('hidden'); $('cpAnswer').value = ''; $('cpCopied').textContent = '';
+  $('npClaudeL').classList.toggle('hidden', !sampleNS);
+  document.querySelector(`input[name=npM][value=${sampleNS ? 'claude' : 'copilot'}]`).checked = true;
+  npUpdate(); $('npM').classList.remove('hidden'); closePanelMobile();
+}
+document.querySelectorAll('input[name=npM]').forEach(r => r.onchange = npUpdate);
+$('cpAnswer').oninput = npUpdate; $('npW').oninput = npUpdate;
+$('cpCopy').onclick = async () => { const t = aiPrompt(num($('npW').value));
+  try { await navigator.clipboard.writeText(t); $('cpCopied').textContent = 'Kopieret – indsæt den i Copilot'; }
+  catch(_) { $('cpPrompt').value = t; $('cpPrompt').classList.remove('hidden'); $('cpPrompt').select(); $('cpCopied').textContent = 'Markér teksten og kopiér den manuelt'; } };
+function parseLoose(text){
+  let t = String(text).replace(/```(?:json)?/gi, '').trim();
+  const tryP = x => { try { return JSON.parse(x); } catch(_) { return undefined; } };
+  let v = tryP(t); if (v !== undefined) return v;
+  const a = t.indexOf('{'), b = t.lastIndexOf('}'); if (a < 0 || b <= a) return null;
+  t = t.slice(a, b+1).replace(/^\s*\/\/.*$/gm, '').replace(/,\s*([\]}])/g, '$1');
+  v = tryP(t); if (v !== undefined) return v;
+  // svar delt i to (efter "fortsæt"): fjern tekst og mellemrum mellem delene
+  return tryP(t.replace(/\s+/g, ' ')) ?? null;
+}
+$('newPlanBtn').onclick = openNewPlan;
+$('npCancel').onclick = () => $('npM').classList.add('hidden');
+$('npFile').onchange = async () => {
+  const file = $('npFile').files[0]; if (!file) return;
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(file); });
+    const k = Math.min(1, 2000 / Math.max(img.naturalWidth, img.naturalHeight));
+    const cv = document.createElement('canvas'); cv.width = Math.round(img.naturalWidth*k); cv.height = Math.round(img.naturalHeight*k);
+    const x = cv.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0,0,cv.width,cv.height); x.drawImage(img, 0, 0, cv.width, cv.height);
+    npDims = { w:cv.width, h:cv.height }; npDataURL = cv.toDataURL('image/jpeg', 0.82);
+    npBlob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.9));
+    $('npPrev').src = npDataURL; $('npPrev').classList.remove('hidden'); npUpdate();
+  } catch(_) { toast('Billedet kunne ikke læses. Prøv JPG eller PNG.'); }
+};
+function aiPrompt(widthM){
+  const types = Object.entries(TYPES).map(([k,T]) => `- ${k}: ${T.name}, footprint ${r1(T.w/M)} m wide × ${r1(T.h/M)} m tall at rot 0, ${(T.seats||[]).length} seats`).join('\n');
+  return `You convert an image of an architectural floor plan into vector data for an office seating planner. Reproduce the drawing as faithfully and precisely as you can.
+
+COORDINATES: metres. Origin (0,0) = top-left corner of the building's bounding box as it appears in the image. Keep the image orientation (do not rotate). x grows to the right, y grows downward.
+SCALE: ${widthM ? `the building is ${widthM} m wide (horizontal extent in the image).` : 'derive it from any dimension written on the plan (e.g. "12m"); otherwise assume office desks are about 0.8 m deep and 1.6 m wide.'}
+
+Return ONLY one JSON object with these keys:
+{
+ "title": the plan's title as written on it, or "Plantegning",
+ "width_m": building width, "height_m": building height,
+ "walls": [[x1,y1,x2,y2], ...]   outer walls and solid partitions (thick lines),
+ "lines": [[x1,y1,x2,y2], ...]   thin lines: window bands, light partitions, stair treads, counters,
+ "rects": [[x,y,w,h], ...]       fixed rectangles: columns, stair outlines, built-in units, toilets,
+ "arcs":  [[cx,cy,r,startDeg,endDeg], ...]  curved fixed elements (degrees, 0 = +x, increasing clockwise because y points down),
+ "doors": [[hingeX,hingeY,radius,leafDeg,sweep], ...]  door swings, sweep 1 or -1,
+ "labels": [[x,y,"text"], ...]   every text printed on the plan, at its position (left baseline), in the original language,
+ "furniture": [{"type":"...", "x":centre_x, "y":centre_y, "rot":0|90|180|270}, ...],
+ "areas": [{"name":"...", "x":..., "y":..., "w":..., "h":...}, ...]  one rectangle per named seating group (e.g. "SALG 6 personer" → "Salg"), covering its desks
+}
+
+FURNITURE TYPES (use only these; chairs are part of the desk types — never add chairs separately; at rot 0 desks are long vertically with chairs on the left and right; rot 90 makes them long horizontally with chairs above and below):
+${types}
+Choose for each desk group the type whose seat count and shape match the drawing. Meeting tables, lounge furniture and plants use their types. Everything fixed (walls, stairs, toilets, kitchens, columns) goes in walls/lines/rects/arcs/doors.
+Place every desk exactly where it is in the image. Use at most 600 walls+lines in total. No comments, no text outside the JSON.`;
+}
+const num = v => Number.isFinite(Number(v)) ? Number(v) : null;
+const quad = (arr, k, max) => (Array.isArray(arr) ? arr : []).filter(a => Array.isArray(a) && a.slice(0,k).every(v => num(v) !== null)).slice(0, max).map(a => a.slice(0,k).map(Number));
+function planFromAI(j){
+  const pl = { title: String(j.title || 'Plantegning').slice(0,80), w: Math.max(1, num(j.width_m) || 20), h: Math.max(1, num(j.height_m) || 12),
+    walls: quad(j.walls,4,1500), lines: quad(j.lines,4,3000), rects: quad(j.rects,4,800), arcs: quad(j.arcs,5,200),
+    doors: quad(j.doors,5,300), labels: (Array.isArray(j.labels)?j.labels:[]).filter(l => Array.isArray(l) && num(l[0])!==null && num(l[1])!==null && l[2]).slice(0,300).map(l => [Number(l[0]), Number(l[1]), String(l[2]).slice(0,60)]) };
+  const furn = (Array.isArray(j.furniture)?j.furniture:[]).filter(f => f && TYPES[f.type] && num(f.x)!==null && num(f.y)!==null).slice(0,400).map(f => {
+    const T = TYPES[f.type], r = ((Math.round((num(f.rot)||0)/90)*90) % 360 + 360) % 360;
+    return { id:'f'+uid(), type:f.type, x:r1(f.x*M - T.w/2), y:r1(f.y*M - T.h/2), r, seats:(T.seats||[]).map(()=>null) }; });
+  const areas = (Array.isArray(j.areas)?j.areas:[]).filter(a => a && a.name && [a.x,a.y,a.w,a.h].every(v => num(v)!==null)).slice(0,40).map((a,i) => (
+    { id:'a'+uid(), name:String(a.name).slice(0,40), color:AREA_COLORS[i % AREA_COLORS.length], x:r1(a.x*M), y:r1(a.y*M), w:r1(Math.max(1,a.w)*M), h:r1(Math.max(1,a.h)*M) }));
+  return { pl, furn, areas };
+}
+function applyNewPlan(pl, furn, areas, useBg){
+  mutate(() => { state.plan = pl; state.furniture = furn; state.areas = areas; }); // medarbejdere bevares som uplacerede
+  if (useBg && npDims) { const w = pl.w ? pl.w*M : 40*M, h = w * npDims.h / npDims.w; setBg({ src:npDataURL, x:0, y:0, w, h, op: furn.length ? 0.3 : 0.6 }); }
+  else setBg(null);
+  clearSel(); renderAll(); fit();
+}
+$('npGo').onclick = async () => {
+  const widthM = num($('npW').value), method = npMethod();
+  if (!npBlob && method !== 'copilot') { toast('Vælg først et billede af plantegningen'); return; }
+  const useAI = method === 'claude' && sampleNS, useBg = $('npBg').checked && !!npBlob;
+  if (method === 'copilot') {
+    const j = parseLoose($('cpAnswer').value);
+    const r = j && typeof j === 'object' ? planFromAI(j) : null;
+    if (!r || (!r.pl.walls.length && !r.pl.lines.length && !r.furn.length)) { toast('Svaret kunne ikke læses som en plan. Tjek at hele svaret er kopieret med.'); return; }
+    $('npM').classList.add('hidden');
+    applyNewPlan(r.pl, r.furn, r.areas, useBg);
+    toast(`Planen er tegnet: ${r.furn.length} møbler, ${r.areas.length} områder. Ret til, og tryk Gem.`); return;
+  }
+  $('npM').classList.add('hidden');
+  if (!useAI) {
+    const w = widthM || 40; applyNewPlan({ title:'Plantegning', w, h: r1(w * npDims.h / npDims.w), walls:[], lines:[], rects:[], arcs:[], doors:[], labels:[] }, [], [], true);
+    toast('Billedet er lagt som baggrund – tilføj borde med + Skrivebord'); return;
+  }
+  aiCtl = new AbortController(); $('aiM').classList.remove('hidden'); $('aiStatus').textContent = 'Claude ser på billedet…'; $('aiBar').style.width = '5%';
+  let t0 = Date.now(); const tick = setInterval(() => { const s = (Date.now()-t0)/1000; if ($('aiStatus').dataset.n !== '1') $('aiStatus').textContent = `Claude ser på billedet… (${Math.round(s)} s)`; $('aiBar').style.width = Math.min(60, 5 + s/2) + '%'; }, 1000);
+  try {
+    const j = await sampleNS.json(aiPrompt(widthM), { images:[npBlob], modelTier:'complex', signal:aiCtl.signal, cache:false,
+      onText: ({ text }) => { $('aiStatus').dataset.n = '1'; $('aiStatus').textContent = `Claude tegner… ${Math.round(text.length/1000)} k tegn modtaget`; $('aiBar').style.width = Math.min(95, 60 + text.length/600) + '%'; } });
+    const { pl, furn, areas } = planFromAI(j || {});
+    if (!pl.walls.length && !pl.lines.length && !furn.length) throw { code:'empty' };
+    applyNewPlan(pl, furn, areas, useBg);
+    toast(`Planen er tegnet: ${furn.length} møbler, ${areas.length} områder. Ret til, og tryk Gem.`);
+  } catch(e) {
+    const c = e?.code;
+    const msg = { cancelled:'Stoppet.', not_granted:'Claude fik ikke lov. Billedet kan stadig lægges som baggrund.', sampling_disabled:'Claude er ikke tilgængelig her.', images_unavailable:'Billeder kan ikke sendes herfra.', image_rejected:'Billedet blev afvist – prøv et mindre eller andet format.', rate_limited:'For mange forespørgsler lige nu – prøv igen om lidt.', invalid_json:'Svaret kunne ikke læses som en plan – prøv igen eller med et skarpere billede.', empty:'Claude fandt ingen plantegning i billedet.' }[c] || 'Optegningen mislykkedes – prøv igen.';
+    toast(msg);
+    if (c !== 'cancelled' && useBg && await ask('Brug billedet som baggrund?', 'Optegningen lykkedes ikke. Vil du i stedet lægge billedet som baggrund og placere bordene selv?')) {
+      const w = widthM || 40; applyNewPlan({ title:'Plantegning', w, h: r1(w * npDims.h / npDims.w), walls:[], lines:[], rects:[], arcs:[], doors:[], labels:[] }, [], [], true); }
+  } finally { clearInterval(tick); $('aiM').classList.add('hidden'); delete $('aiStatus').dataset.n; aiCtl = null; }
+};
+$('aiStop').onclick = () => aiCtl?.abort();
+
+/* ---------- PDF (bygget direkte i siden – virker også offline) ---------- */
+const WIN = { 0x2013:0x96, 0x2014:0x97, 0x201C:0x93, 0x201D:0x94, 0x2018:0x91, 0x2019:0x92, 0x2026:0x85, 0x2022:0x95, 0x20AC:0x80 };
+const pdfStr = t => { let o = ''; for (const ch of String(t)) { let c = ch.codePointAt(0); if (c > 255) c = WIN[c] || 63; const b = String.fromCharCode(c); o += (b==='('||b===')'||b==='\\') ? '\\' + b : b; } return '(' + o + ')'; };
+function buildPDF(pages){
+  const parts = [], offs = []; let len = 0;
+  const push = x => { const u = typeof x === 'string' ? Uint8Array.from(x, ch => ch.charCodeAt(0) & 255) : x; parts.push(u); len += u.length; };
+  const objs = []; // [id, string|[header, bytes, footer]]
+  let id = 4; const pageIds = [];
+  for (const pg of pages) {
+    const pId = id++, cId = id++, imId = pg.img ? id++ : 0; pageIds.push(pId);
+    let cs = '';
+    if (pg.img) cs += `q ${pg.img.dw} 0 0 ${pg.img.dh} ${pg.img.dx} ${pg.img.dy} cm /Im1 Do Q\n`;
+    for (const r of pg.rects||[]) cs += `${r.c} rg ${r.x} ${r.y} ${r.w} ${r.h} re f\n`;
+    for (const t of pg.text||[]) cs += `BT /${t.b?'F2':'F1'} ${t.s} Tf ${t.c||'0.1 0.1 0.1'} rg ${t.x} ${t.y} Td ${pdfStr(t.t)} Tj ET\n`;
+    objs.push([pId, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pg.w} ${pg.h}] /Resources << /Font << /F1 3 0 R /F2 ${id} 0 R >>${pg.img ? ` /XObject << /Im1 ${imId} 0 R >>` : ''} >> /Contents ${cId} 0 R >>`]);
+    objs.push([cId, [`<< /Length ${cs.length} >>\nstream\n`, cs, '\nendstream']]);
+    if (pg.img) objs.push([imId, [`<< /Type /XObject /Subtype /Image /Width ${pg.img.pw} /Height ${pg.img.ph} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${pg.img.bytes.length} >>\nstream\n`, pg.img.bytes, '\nendstream']]);
+  }
+  const boldId = id++;
+  for (const o of objs) if (typeof o[1] === 'string' && o[1].includes('/Type /Page ')) o[1] = o[1].replace(/\/F2 \d+ 0 R/, `/F2 ${boldId} 0 R`);
+  const all = [[1, '<< /Type /Catalog /Pages 2 0 R >>'], [2, `<< /Type /Pages /Kids [${pageIds.map(i=>i+' 0 R').join(' ')}] /Count ${pageIds.length} >>`],
+    [3, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'], ...objs,
+    [boldId, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>']].sort((a,b)=>a[0]-b[0]);
+  push('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  for (const [oid, body] of all) { offs[oid] = len; push(`${oid} 0 obj\n`); if (typeof body === 'string') push(body); else body.forEach(push); push('\nendobj\n'); }
+  const xref = len, n = all.length + 1;
+  push(`xref\n0 ${n}\n0000000000 65535 f \n` + all.map(([oid]) => String(offs[oid]).padStart(10,'0') + ' 00000 n \n').join(''));
+  push(`trailer\n<< /Size ${n} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+  return new Blob(parts, { type:'application/pdf' });
+}
+async function exportPDF(){
+  toast('Laver PDF…');
+  let cv; try { cv = await planPNG(); } catch(_){ toast('PDF’en kunne ikke laves'); return; }
+  const jpg = cv.toDataURL('image/jpeg', 0.9), bin = atob(jpg.split(',')[1]), bytes = new Uint8Array(bin.length); for (let i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
+  const W = 842, H = 595, m = 28, date = new Date().toLocaleDateString('da-DK', { day:'numeric', month:'long', year:'numeric' });
+  const k = Math.min((W-2*m)/cv.width, (H-2*m-24)/cv.height), dw = r1(cv.width*k), dh = r1(cv.height*k);
+  const pages = [{ w:W, h:H, img:{ bytes, pw:cv.width, ph:cv.height, dw, dh, dx:r1((W-dw)/2), dy:r1((H-24-dh)/2) },
+    text:[{ x:m, y:H-m+4, s:9, t:`${planTitle()}  ·  udskrevet ${date}`, c:'0.4 0.4 0.4' }] }];
+  // oversigt
+  const { c, tot, occ } = zoneCounts(), pl = placements();
+  const lines = [];
+  lines.push({ t:'Placeringsoversigt', s:18, b:true, gap:8 });
+  lines.push({ t:`${planTitle()}  ·  ${date}`, s:10, c:'0.4 0.4 0.4', gap:6 });
+  lines.push({ t:`${tot} pladser  ·  ${occ} besat  ·  ${tot-occ} ledige`, s:11, gap:14 });
+  const nameOf = e => `${e.initials}${e.name ? '  ' + e.name : ''}${teamOf(e) ? '  (' + teamOf(e).name + ')' : ''}`;
+  const hex = h => { const v = parseInt(String(h).slice(1),16); return [(v>>16)&255,(v>>8)&255,v&255].map(x=>(x/255).toFixed(3)).join(' '); };
+  for (const a of state.areas) { const z = c[a.id];
+    lines.push({ t:`${a.name}  –  ${z.occ}/${z.tot} pladser`, s:12, b:true, gap:4, sw:hex(a.color) });
+    if (z.inis.length) [...z.inis].sort((x,y)=>x.initials.localeCompare(y.initials,'da')).forEach(e => lines.push({ t:nameOf(e), s:10, ind:14 }));
+    else lines.push({ t:'Ingen placeret', s:10, ind:14, c:'0.5 0.5 0.5' });
+    lines[lines.length-1].gap = 10; }
+  const outside = state.employees.filter(e => pl.has(e.id) && !zoneAt(seatWorld(pl.get(e.id).f, pl.get(e.id).i)));
+  if (outside.length) { lines.push({ t:'Placeret uden for områder', s:12, b:true, gap:4 }); outside.forEach(e => lines.push({ t:nameOf(e), s:10, ind:14 })); lines[lines.length-1].gap = 10; }
+  const free = state.employees.filter(e => !pl.has(e.id));
+  if (free.length) { lines.push({ t:'Uplacerede medarbejdere', s:12, b:true, gap:4 }); free.forEach(e => lines.push({ t:nameOf(e), s:10, ind:14 })); }
+  const colW = (W - 2*m - 30) / 2; let pg = null, col = 0, y = 0;
+  const newPage = () => { pg = { w:W, h:H, text:[], rects:[] }; pages.push(pg); col = 0; y = H - m - 10; };
+  newPage();
+  for (const L of lines) {
+    const lh = L.s * 1.35;
+    if (y - lh < m) { if (col === 0) { col = 1; y = H - m - 10; } else newPage(); }
+    const x = m + col*(colW+30) + (L.ind||0);
+    if (L.sw) { pg.rects.push({ c:L.sw, x, y: y - L.s*0.9, w:9, h:9 }); }
+    pg.text.push({ x: L.sw ? x + 14 : x, y: y - L.s*0.85, s:L.s, b:L.b, c:L.c, t:L.t });
+    y -= lh + (L.gap||0);
+  }
+  const blob = buildPDF(pages);
+  offer(fileBase() + '.pdf', blob, () => {
+    $('oTitle').textContent = 'PDF'; $('oText').textContent = 'PDF’en kan ikke gemmes direkte her. Åbn den nedenfor og gem eller del den derfra.';
+    const url = URL.createObjectURL(blob); $('oBody').innerHTML = `<a href="${url}" target="_blank" rel="noopener">Åbn PDF</a>`; $('oCopy').classList.add('hidden'); $('outM').classList.remove('hidden'); });
+}
+$('pdfBtn').onclick = exportPDF; $('pdfTop').onclick = exportPDF;
+
+/* ---------- Vejledning ---------- */
+$('helpToc').innerHTML = [...document.querySelectorAll('#helpBody h3')].map(h => `<li><button data-h="${h.id}">${esc(h.textContent)}</button></li>`).join('');
+$('helpToc').addEventListener('click', e => { const id = e.target.closest('[data-h]')?.dataset.h; if (id) document.getElementById(id).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block:'start' }); });
+const helpIO = new IntersectionObserver(es => { for (const en of es) if (en.isIntersecting) document.querySelectorAll('#helpToc button').forEach(b => b.classList.toggle('cur', b.dataset.h === en.target.id)); }, { root: $('helpBody'), rootMargin: '0px 0px -70% 0px' });
+document.querySelectorAll('#helpBody h3').forEach(h => helpIO.observe(h));
+
+/* ---------- Vejledning: ikoner, illustrationer, søgning og eget vindue ---------- */
+const DEMO_INI = [['KS','#8b3a62'],['MJ','#2f6f8f'],['AB','#3d7f55'],['LP','#b0682a']];
+function iconSVG(type, o = {}){
+  const T = TYPES[type], [bx,by,bw,bh] = T.bb, cx = T.w/2, cy = T.h/2, r = o.r || 0, sc = o.scale || 1;
+  let ex = Math.max(cx-bx, bx+bw-cx), ey = Math.max(cy-by, by+bh-cy); if (r % 180 === 90) [ex, ey] = [ey, ex];
+  let inner = T.body(T.w, T.h) + (T.seats||[]).map(([sx,sy,side],i) => { const d = o.ini && o.ini[i]; return chairSVG(sx,sy,side) +
+    (d ? `<g transform="rotate(${-r} ${sx} ${sy})"><circle class="badge" cx="${sx}" cy="${sy}" r="9.5" fill="${d[1]}"/><text class="ini" x="${sx}" y="${sy+.5}">${d[0]}</text></g>` : ''); }).join('');
+  if (o.handle) inner += `<line x1="${cx}" y1="${by}" x2="${cx}" y2="${by-18}" stroke="var(--acc)" stroke-width="1.2"/><circle cx="${cx}" cy="${by-22}" r="6" fill="var(--paper)" stroke="var(--acc)" stroke-width="1.6"/>`;
+  const pad = o.handle ? 30 : 2;
+  return `<svg class="ico" xmlns="http://www.w3.org/2000/svg" width="${r1(2*ex*sc)}" height="${r1((2*ey+pad)*sc)}" viewBox="${r1(cx-ex)} ${r1(cy-ey-pad+2)} ${r1(2*ex)} ${r1(2*ey+pad)}"><g transform="rotate(${r} ${cx} ${cy})">${inner}</g></svg>`;
+}
+const fig = (html, cap) => `<figure>${html}${cap ? `<figcaption>${cap}</figcaption>` : ''}</figure>`;
+const row = (items, gap = 4, col) => `<div style="display:flex;${col ? 'flex-direction:column;' : ''}gap:${gap}px;align-items:center">${items.join('')}</div>`;
+const ARR = '<span class="arr" aria-hidden="true">→</span>';
+$('helpTypes').innerHTML = Object.entries(TYPES).map(([k,T]) => { const n = (T.seats||[]).length, big = Math.max(T.bb[2], T.bb[3]);
+  return `<div class="card2">${iconSVG(k, { scale: Math.min(1.1, 95/big) })}<b>${esc(T.name)}</b><span>${n ? n + (n === 1 ? ' plads' : ' pladser') : 'Ingen pladser'}</span><button data-addtype="${k}">Tilføj</button></div>`; }).join('');
+const D = DEMO_INI;
+$('helpSplit').innerHTML =
+  fig(iconSVG('bord4', { ini:[D[0],D[1],D[2],D[3]] }), '4-mands ø') + ARR +
+  fig(row([iconSVG('bord2', { ini:[D[0],D[2]] }), iconSVG('bord2', { ini:[D[1],D[3]] })], 8, true), 'Opdel i 2×2') + ARR +
+  fig(row([row([iconSVG('enkelt', { ini:[D[0]] }), iconSVG('enkelt', { ini:[D[1]] })], 8, true), row([iconSVG('enkelt', { r:180, ini:[D[2]] }), iconSVG('enkelt', { r:180, ini:[D[3]] })], 8, true)], 8), 'Opdel i enkeltborde');
+$('helpGroup').innerHTML =
+  fig(row([iconSVG('enkelt'), iconSVG('enkelt', { r:180 }), iconSVG('bord2')], 14), 'Vælg flere (Shift+klik)') + ARR +
+  fig(`<div style="border:1.5px dashed var(--acc);border-radius:10px;padding:8px">${row([iconSVG('enkelt'), iconSVG('enkelt', { r:180 }), iconSVG('bord2')], 2)}</div>`, 'Saml i klynge – flyttes samlet');
+$('helpRot').innerHTML =
+  fig(iconSVG('bord2', { handle:true, ini:[D[0],D[1]] }), 'Træk i håndtaget') + ARR + fig(iconSVG('bord2', { r:90, ini:[D[0],D[1]] }), 'Drejet 90°') + ARR + fig(iconSVG('bord2', { r:45, ini:[D[0],D[1]] }), 'Eller frit, fx 45°');
+
+
+$('helpSeat').innerHTML = fig(iconSVG('bord2'), 'Ledig plads') + ARR + fig(`<div class="card2" style="padding:8px 12px;justify-items:start;text-align:left;font-size:13px;min-width:150px"><b>Ledig plads</b><span>Initialer</span><div style="border:1px solid var(--line);border-radius:6px;padding:4px 8px;width:100%">KS</div><span>Team: Jura</span></div>`, 'Skriv initialer') + ARR + fig(iconSVG('bord2', { ini:[D[0]] }), 'Initialer i teamets farve');
+$('helpArea').innerHTML = fig(`<div style="position:relative;border:1.5px solid #2f6fd6;background:rgba(47,111,214,.12);border-radius:8px;padding:26px 12px 10px">
+  <span style="position:absolute;left:6px;top:5px;background:#2f6fd6;color:#fff;border-radius:9px;font:600 11px sans-serif;padding:2px 9px">Jura 3/6</span>
+  ${row([iconSVG('bord2', { ini:[D[0],D[1]] }), iconSVG('bord2', { ini:[D[2]] }), iconSVG('bord2')], 10)}</div>`, 'Navneskilt med besatte/alle pladser – træk i det for at flytte området');
+function flash(id){
+  const el = $(id); if (!el) return;
+  let d = el.closest('details'); while (d) { d.open = true; d = d.parentElement.closest('details'); }
+  if (el.closest('#panel') && matchMedia('(max-width:820px)').matches) $('panel').classList.add('open');
+  el.scrollIntoView({ block:'center', behavior:'smooth' });
+  el.classList.remove('pulse'); void el.offsetWidth; el.classList.add('pulse'); setTimeout(() => el.classList.remove('pulse'), 3500);
+}
+$('helpBody').addEventListener('click', e => {
+  const sh = e.target.closest('[data-show]'); if (sh) { closeHelp(); flash(sh.dataset.show); return; }
+  const at = e.target.closest('[data-addtype]'); if (at) { closeHelp(); $('palette').querySelector(`[data-add="${at.dataset.addtype}"]`)?.click(); }
+});
+// sektioner til søgning
+const helpSecs = [];
+{ const body = $('helpBody').firstElementChild; let cur = null;
+  [...body.children].forEach(el => { if (el.tagName === 'H3') { cur = document.createElement('section'); cur.dataset.h = el.id; body.insertBefore(cur, el); } if (cur) cur.appendChild(el); });
+  body.querySelectorAll('section').forEach(sec => helpSecs.push({ sec, html: sec.innerHTML, text: sec.textContent.toLowerCase() })); }
+$('helpQ').addEventListener('input', () => {
+  const q = $('helpQ').value.trim().toLowerCase(); let any = false;
+  for (const h of helpSecs) {
+    const hit = !q || h.text.includes(q); h.sec.classList.toggle('hidden', !hit); any ||= hit;
+    if (h.sec.innerHTML !== h.html) h.sec.innerHTML = h.html;
+    $('helpToc').querySelector(`[data-h="${h.sec.dataset.h}"]`)?.parentElement.classList.toggle('hidden', !hit);
+    if (q && hit) { const w = document.createTreeWalker(h.sec, NodeFilter.SHOW_TEXT), nodes = []; while (w.nextNode()) if (w.currentNode.nodeValue.toLowerCase().includes(q) && !w.currentNode.parentElement.closest('svg,button')) nodes.push(w.currentNode);
+      for (const n of nodes) { const t = n.nodeValue, i = t.toLowerCase().indexOf(q); const m = document.createElement('mark'); const after = n.splitText(i); after.splitText(q.length); m.textContent = after.nodeValue; after.replaceWith(m); } }
+  }
+  $('helpNone').classList.toggle('hidden', any);
+  if (q) $('helpBody').scrollTop = 0;
+});
+// eget vindue + #vejledning
+const ARTIFACT_URL = SITE.artifactUrl || '';
+$('helpWin').onclick = () => {
+  const url = (window.claude && ARTIFACT_URL ? ARTIFACT_URL : location.href.split('#')[0]) + '#vejledning';
+  let w = null; try { w = window.open(url, '_blank'); } catch(_){}
+  if (w) return;
+  $('oTitle').textContent = 'Åbn vejledningen i eget vindue';
+  $('oText').textContent = 'Tryk på linket for at åbne vejledningen i et nyt faneblad, eller kopiér adressen. Siden åbner direkte på vejledningen.';
+  $('oBody').innerHTML = `<p style="margin:0 0 8px"><a href="${esc(url)}" target="_blank" rel="noopener">Åbn vejledningen</a></p><input id="oUrl" readonly value="${esc(url)}">`;
+  $('oCopy').classList.remove('hidden'); $('oCopy').onclick = async () => { try { await navigator.clipboard.writeText(url); toast('Adressen er kopieret'); } catch(_){ $('oUrl').select(); toast('Markeret – kopiér manuelt'); } };
+  $('outM').classList.remove('hidden');
+};
+function routeHash(){ if (location.hash === '#vejledning') { openHelp(); $('helpClose').textContent = 'Gå til planen'; } }
+window.addEventListener('hashchange', routeHash);
+const openHelp = () => { $('help').classList.remove('hidden'); $('helpClose').focus(); };
+const closeHelp = () => { $('help').classList.add('hidden'); $('helpClose').textContent = 'Tilbage til planen';
+  if (location.hash === '#vejledning') { try { history.replaceState(null, '', location.href.split('#')[0]); } catch(_) { location.hash = ''; } } };
+setTimeout(routeHash, 0);
+$('helpBtn').onclick = openHelp; $('helpClose').onclick = closeHelp;
+document.addEventListener('keydown', e => {
+  if (!$('help').classList.contains('hidden')) { if (e.key === 'Escape') closeHelp(); return; }
+  if (e.key === '?' && !e.target.matches('input,textarea,select')) { e.preventDefault(); openHelp(); }
+});
+if (!store.get('sph-help-seen')) { store.set('sph-help-seen', '1'); toast('Ny her? Tryk “? Vejledning” øverst'); }
+$('saveBtn').onclick = () => art ? saveNow() : saveToFile(false);
+$('saveAsBtn').onclick = () => saveToFile(true);
+$('openBtn').onclick = openFromFile;
+$('jsonTop').onclick = () => $('jsonBtn').click();
+document.addEventListener('keydown', e => { if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='s' && e.target.matches('input,textarea,select')) { e.preventDefault(); saveNow(); } });
+
+renderBg(); renderAll(); fit(); renderScenarios(); updUndo(); updSave();
+
+// Hent den gemte plan (plan.json i artefaktet) og slå online-gem til
+(async () => {
+  let file = null;
+  // Kun online i Claude: hent den gemte plan fra artefaktet selv (samme oprindelse). Pc-filen henter aldrig noget.
+  if (window.claude) { try { const r = await fetch('plan.json', { cache:'no-store' }); if (r.ok) file = await r.json(); } catch(_){} }
+  if (file && 'background' in file) setBg(validBg(file.background));
+  if (file && valid(file.state)) {
+    const keepDraft = dirty && savedAt === file.savedAt;
+    savedAt = file.savedAt; scen = file.scenarios || {};
+    if (!keepDraft) { state = normalize(file.state); dirty = false; }
+    writeDraft(); clearSel(); renderAll(); renderScenarios(); fit();
+  }
+  try { art = await window.claude?.use?.('artifact'); } catch(_){ art = null; }
+  updSave();
+})();
+}
+</script>
+</body>
+</html>
