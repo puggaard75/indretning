@@ -2,7 +2,7 @@
 
 Et interaktivt værktøj til indretningsplaner for kontorer. Det hele ligger i én HTML-fil uden server, database eller eksterne afhængigheder.
 
-**Demo:** `docs/index.html` viser en fiktiv kontoretage og kan lægges på GitHub Pages.
+Værktøjet viser en anonymiseret stueetage. Et ekstra eksempel med en fiktiv kontoretage ligger i `examples/`. Begge kan lægges på GitHub Pages.
 
 ## Funktioner
 
@@ -20,16 +20,19 @@ Et interaktivt værktøj til indretningsplaner for kontorer. Det hele ligger i �
 
 | Sti | Indhold |
 |---|---|
-| `src/index.html` | Kildefilen. Indeholder demo-etagen i `/*<SITE>*/`-blokken |
-| `docs/index.html` | Den byggede demo til GitHub Pages |
+| `src/index.html` | Kildefilen. Etagen ligger i `/*<SITE>*/`-blokken |
+| `examples/*.site.js` | Ekstra etager, fx den fiktive kontoretage |
+| `docs/` | De byggede sider til GitHub Pages og pc: `docs/index.html` og `docs/<eksempel>/index.html` |
 | `scripts/build.py` | Bygger `docs/` og eventuelle private etager i `dist/` |
 | `tests/` | Automatiske tests med Playwright |
 
-## Egne etager (holdes uden for repoet)
+## Etager
 
-Alt, der er særligt for en etage, ligger i én `/*<SITE>*/`-blok: navn, tegning, borde, områder og teams. En rigtig etage gemmes som `site/<navn>.site.js` med sin egen blok. Byggescriptet laver så `dist/Indretningsplan-<navn>.html`.
+Alt, der er særligt for en etage, ligger i én `/*<SITE>*/`-blok: navn, tegning, borde, områder og teams.
 
-Både `site/` og `dist/` ignoreres af git, så rigtige tegninger aldrig havner i repoet. Byggescriptet stopper desuden, hvis noget fra en privat etage findes i de offentlige filer.
+- **Offentlige etager** lægges i `examples/<navn>.site.js` og bygges til `docs/<navn>/index.html`.
+- **Private etager** lægges i `site/<navn>.site.js` og bygges til `dist/Indretningsplan-<navn>.html`. Både `site/` og `dist/` ignoreres af git.
+- **Forbudte ord:** findes `site/forbudte-ord.txt` (én linje pr. ord), stopper bygningen, hvis et af ordene står i en offentlig fil. Brug den til fx firma- og stednavne.
 
 ## Byg og test
 
@@ -39,7 +42,7 @@ python3 scripts/build.py                     # bygger docs/ og dist/
 python3 tests/test_funktioner.py             # 145 kontroller: pc med/uden Stifinder, iPad vandret og lodret
 python3 tests/test_funktioner.py dist/Indretningsplan-<navn>.html   # samme test på en privat etage
 python3 tests/test_sikkerhed.py              # manipuleret plan-fil: ingen kode køres, ingen eksterne kald
-python3 tests/test_demo.py                   # røgtest af demoen
+python3 tests/test_demo.py                   # røgtest af eksempel-etagen
 ```
 
 Ret altid i `src/index.html`, og kør derefter `build.py`.

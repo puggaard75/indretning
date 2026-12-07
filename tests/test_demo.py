@@ -1,11 +1,11 @@
-"""Røgtest af demo-udgaven (docs/index.html): fiktiv plan, ingen interne data, de vigtigste funktioner virker på pc og iPad."""
+"""Røgtest af eksempel-etagen (docs/fiktiv-kontoretage/): de vigtigste funktioner virker på pc og iPad."""
 import pathlib
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-URL = (ROOT / 'docs/index.html').as_uri()
-html = (ROOT / 'docs/index.html').read_text(encoding='utf-8')
-assert 'claude.ai/artifact' not in html, 'Demoen linker til en intern udgave'
+URL = (ROOT / 'docs/fiktiv-kontoretage/index.html').as_uri()
+html = (ROOT / 'docs/fiktiv-kontoretage/index.html').read_text(encoding='utf-8')
+assert "artifactUrl: ''" in html, 'Eksemplet må ikke linke til en privat udgave'
 
 fails = []
 def check(name, ok, extra=''):

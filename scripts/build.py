@@ -1,8 +1,11 @@
 """Bygger værktøjet ud fra src/index.html.
 
-  docs/index.html          Den offentlige demo (fiktiv etage) til GitHub Pages.
-  dist/<navn>.html         Én fil pr. privat etage i site/<navn>.site.js. Både site/ og dist/ ignoreres af git.
+  docs/index.html              Hovedudgaven (anonymiseret stueetage) til GitHub Pages og pc.
+  docs/<navn>/index.html       Én side pr. eksempel-etage i examples/<navn>.site.js.
+  dist/Indretningsplan-<navn>.html
+                               Én fil pr. privat etage i site/<navn>.site.js. site/ og dist/ ignoreres af git.
 
+Findes site/forbudte-ord.txt (ignoreres af git), stopper bygningen, hvis et af ordene står i en offentlig fil.
 Alle filer får en Content-Security-Policy, der blokerer al netværkstrafik.
 Kør:  python3 scripts/build.py
 """
@@ -23,6 +26,12 @@ def with_csp(html: str) -> str:
     return html.replace(MARKER, MARKER + "\n" + CSP, 1)
 
 
+def with_site(html: str, site_file: Path) -> str:
+    site = site_file.read_text(encoding="utf-8").strip()
+    assert len(SITE_RE.findall(site)) == 1, f"{site_file.name} skal indeholde én /*<SITE>*/-blok"
+    return SITE_RE.sub(lambda _: site, html)
+
+
 def write(rel: str, html: str) -> None:
     out = ROOT / rel
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -33,17 +42,22 @@ def write(rel: str, html: str) -> None:
 src = (ROOT / "src/index.html").read_text(encoding="utf-8")
 assert len(SITE_RE.findall(src)) == 1, "src/index.html skal have præcis én /*<SITE>*/-blok"
 
-# Offentlig demo
-write("docs/index.html", with_csp(src))
+public = {"docs/index.html": with_csp(src)}
+for ex in sorted((ROOT / "examples").glob("*.site.js")):
+    public[f"docs/{ex.name[:-len('.site.js')]}/index.html"] = with_csp(with_site(src, ex))
 
-# Private etager: site/*.site.js -> dist/*.html
+# Sikkerhed: ingen forbudte ord i de offentlige filer
+forbidden_file = ROOT / "site/forbudte-ord.txt"
+if forbidden_file.exists():
+    words = [w.strip() for w in forbidden_file.read_text(encoding="utf-8").splitlines() if w.strip()]
+    tracked = [src] + list(public.values()) + [p.read_text(encoding="utf-8") for p in
+               [ROOT / "README.md", *ROOT.glob("examples/*"), *ROOT.glob("scripts/*"), *ROOT.glob("tests/*.py")]]
+    for w in words:
+        for text in tracked:
+            assert w.lower() not in text.lower(), f"Et forbudt ord står i en offentlig fil: {w}"
+    print(f"Ingen af de {len(words)} forbudte ord findes i de offentlige filer")
+
+for rel, html in public.items():
+    write(rel, html)
 for site_file in sorted((ROOT / "site").glob("*.site.js")):
-    site = site_file.read_text(encoding="utf-8").strip()
-    assert len(SITE_RE.findall(site)) == 1, f"{site_file.name} skal indeholde én /*<SITE>*/-blok"
-    # Sikkerhed: intet fra en privat etage må ligge i de offentlige filer
-    public = src + (ROOT / "docs/index.html").read_text(encoding="utf-8")
-    for line in (l.strip() for l in site.splitlines()):
-        if len(line) > 25 and not line.startswith(("//", "/*", "}", "]", "draw(", "furniture:", "areas:", "teams:")):
-            assert line not in public, f"Offentlig fil indeholder en linje fra {site_file.name}: {line[:60]}"
-    name = site_file.name[: -len(".site.js")]
-    write(f"dist/Indretningsplan-{name}.html", with_csp(SITE_RE.sub(lambda _: site, src)))
+    write(f"dist/Indretningsplan-{site_file.name[:-len('.site.js')]}.html", with_csp(with_site(src, site_file)))

@@ -556,54 +556,70 @@ const chairSVG = (sx,sy,side) => { const bx = side==='L' ? sx-7.5 : sx+7.5; retu
 
 const PALETTE = ['#8b3a62','#2f6f8f','#3d7f55','#b0682a','#5b4fa8','#a8443a','#2c7a7b','#7a6a2a'];
 /*<SITE>*/
-// Etagen, som værktøjet viser. Standard er en opdigtet demo-etage på 40 × 14 m.
-// En rigtig etage lægges i site/<navn>.site.js (ignoreres af git), og scripts/build.py bygger den til dist/.
+// Etagen, som værktøjet viser (anonymiseret stueetage). Andre etager: se examples/ og site/ i README.
 const SITE = {
-  name: 'demo-kontoret',
-  title: 'Demo · fiktiv kontoretage',
-  bounds: { x:60, y:70, w:1312, h:510 },
+  name: 'stueetagen',
+  title: 'Stueetage',
+  bounds: { x:225, y:395, w:1570, h:540 },
   artifactUrl: '',
-  teams: () => [{id:'t1',name:'Team Nord',color:PALETTE[1]},{id:'t2',name:'Team Syd',color:PALETTE[2]},{id:'t3',name:'Projekt',color:PALETTE[0]},{id:'t4',name:'Ledelse',color:PALETTE[3]}],
+  teams: () => [{id:'t1',name:'Jura',color:PALETTE[0]},{id:'t2',name:'Team A',color:PALETTE[1]},{id:'t3',name:'Team B',color:PALETTE[2]},{id:'t4',name:'Ledelse',color:PALETTE[3]}],
   areas: () => [
-    { id:'an', name:'Team Nord', color:'#2f6fd6', x:322, y:124, w:338, h:150 },
-    { id:'as', name:'Team Syd',  color:'#3d9a6a', x:322, y:356, w:338, h:150 },
-    { id:'al', name:'Ledelse',   color:'#d0832b', x:680, y:124, w:220, h:150 },
-    { id:'ap', name:'Projekt',   color:'#8b5cc7', x:680, y:356, w:220, h:150 },
+    { id:'a14', name:'14 personer', color:'#d0832b', x:642, y:462, w:390, h:148 },
+    { id:'a6',  name:'6 personer',  color:'#3d9a6a', x:1082,y:462, w:232, h:148 },
+    { id:'aj',  name:'Jura',        color:'#2f6fd6', x:640, y:648, w:465, h:170 },
+    { id:'a2',  name:'2 personer',  color:'#8b5cc7', x:1106,y:722, w:114, h:96 },
   ],
   furniture: f => [
-    // Team Nord og Team Syd: 4-mands øer
-    f('bord4',345,140), f('bord4',455,140), f('bord4',565,140),
-    f('bord4',345,372), f('bord4',455,372), f('bord4',565,372),
-    // Ledelse og Projekt
-    f('enkelt',720,160), f('enkelt',800,160), f('enkelt',720,215,180), f('bord2',830,210),
-    f('bord2',710,385), f('bord2',820,385), f('bord2',765,420,90),
-    // Mødezone og lounge
-    f('moedeo',950,165), f('moedeo',950,235), f('hojbord',1040,175,90),
-    f('ovalbord',960,400), f('sofa',1060,385,90), f('puf',1050,450),
-    // Mødelokaler
-    f('rundbord',172,178), f('ovalbord',150,400),
-    // Planter
-    f('plante',665,292), f('plante',905,292), f('plante',1095,130), f('plante',310,292),
+      f('bord4',665,482), f('bord4',775,482), f('bord4',882,482), f('bord2r',980,482), f('reol',1045,505),
+      f('bord4',1112,482), f('bord2',1222,488),
+      f('enkelt',692,665), f('moedeo',820,680), f('moedeo',905,680), f('moedeo',1140,685),
+      f('bord2',692,750), f('bord2',805,750), f('bord2',918,750), f('enkelt',1068,752), f('bord2',1130,750),
+      f('reol',1250,738), f('sofa',1322,738), f('sofa',1322,790), f('puf',1342,766), f('puf',1370,760),
+      f('ovalbord',1450,705), f('hojbord',1595,724),
+      f('rundbord',532,662), f('enkelt',568,746),
+      f('plante',752,683), f('plante',1047,683), f('plante',1232,572), f('plante',1224,778), f('plante',1392,796), f('plante',1666,718),
   ],
   draw({ wall, thin, rect, door, label }) {
     // ydervægge og vinduesbånd
-    wall('M100 100 L1332 100 L1332 531 L100 531 Z');
-    thin('M100 112 L1332 112'); thin('M100 519 L1332 519');
-    [450,700,950].forEach(x => { rect(x-3,112,6,9,'col'); rect(x-3,510,6,9,'col'); });
-    // mødelokaler til venstre
-    wall('M300 100 L300 270 M300 310 L300 360 M300 400 L300 531'); wall('M100 330 L300 330');
-    door(300,270,22,90,-1); door(300,360,22,90,1);
-    // køkken, trappe og toiletter til højre
-    wall('M1132 100 L1132 250 M1132 290 L1132 531'); door(1132,250,22,90,1);
-    wall('M1132 315 L1332 315');
-    rect(1296,120,24,150); thin('M1296 170 L1320 170 M1296 220 L1320 220');
-    rect(1145,330,75,185); for (let y = 342; y < 515; y += 11) thin(`M1145 ${y} L1220 ${y}`);
-    wall('M1232 315 L1232 531'); thin('M1232 387 L1332 387 M1232 459 L1332 459');
-    door(1232,330,16,0,1); door(1232,402,16,0,1); door(1232,474,16,0,1);
+    wall('M300 440 L1412 440'); wall('M245 830 L1392 830'); wall('M300 440 L245 830');
+    wall('M412 440 L412 830'); thin('M425 456 L425 820');
+    thin('M425 456 L1412 456'); thin('M425 820 L1392 820');
+    [620,823,1023,1220].forEach(x=>rect(x-3,456,6,9,'col'));
+    [623,820,1018,1215].forEach(x=>rect(x-3,811,6,9,'col'));
+    // rum øverst til venstre + opbevaring
+    wall('M475 456 L475 605'); thin('M425 505 L475 505'); thin('M425 555 L475 555');
+    wall('M520 456 L520 605'); wall('M625 456 L625 605'); wall('M425 605 L625 605'); wall('M425 655 L625 655');
+    door(475,500,15,180,1); door(475,550,15,180,1); door(475,600,15,180,1); door(582,605,18,0,1);
+    // trappe og mødelokale nederst til venstre
+    rect(430,662,60,143); for(let y=671;y<805;y+=9) thin(`M430 ${y} L490 ${y}`);
+    wall('M515 655 L515 820'); wall('M625 655 L625 820');
+    door(470,655,15,0,1); door(612,655,15,180,-1);
+    rect(518,700,7,12); rect(518,762,7,12);
+    rect(630,680,10,58); rect(630,742,10,58);
+    // rum øverst til højre
+    wall('M1320 456 L1320 590 L1412 590'); door(1320,590,17,-90,1);
+    // trappetårn
+    wall('M1412 405 L1600 405 L1600 645 L1412 645 Z'); thin('M1420 413 L1592 413 L1592 637 L1420 637 Z');
+    rect(1600,435,14,60); door(1435,645,16,90,-1);
+    { const cx=1500, cy=585;
+      thin(`M${cx-78} ${cy} A78 110 0 0 1 ${cx+78} ${cy} M${cx-45} ${cy} A45 75 0 0 1 ${cx+45} ${cy}`);
+      for(let t=192;t<360;t+=12){ const a=t*Math.PI/180; thin(`M${r1(cx+45*Math.cos(a))} ${r1(cy+75*Math.sin(a))} L${r1(cx+78*Math.cos(a))} ${r1(cy+110*Math.sin(a))}`); }
+      thin(`M${cx-78} ${cy} L${cx-78} 637 M${cx+78} ${cy} L${cx+78} 637 M${cx-45} ${cy} L${cx-45} 637 M${cx+45} ${cy} L${cx+45} 637`);
+      for(let y=cy+10;y<637;y+=10) thin(`M${cx-78} ${y} L${cx-45} ${y} M${cx+45} ${y} L${cx+78} ${y}`);
+      rect(cx-25,520,50,65); }
+    thin('M1600 580 L1780 580'); rect(1682,597,7,7,'col');
+    // lederkontor
+    wall('M1015 742 L1100 742 L1100 820 M1015 742 L1015 820'); door(1040,742,18,0,1);
+    // kaffestation og toiletter nederst til højre
+    wall('M1392 820 L1392 920 L1755 920'); thin('M1392 830 L1755 830');
+    wall('M1450 830 L1450 920'); thin('M1392 875 L1450 875'); wall('M1500 830 L1500 920'); wall('M1580 830 L1580 920'); wall('M1670 830 L1670 920');
+    thin('M1580 805 L1650 805 L1650 830'); rect(1586,808,58,14); rect(1600,896,62,16);
+    door(1450,838,15,180,1); door(1450,883,15,180,1); door(1500,838,17,180,-1); door(1580,838,18,180,-1); door(1650,830,16,180,1);
+    rect(1466,908,7,7,'col');
     // tekster
-    label(118,132,'Mødelokale 1'); label(118,352,'Mødelokale 2'); label(1150,132,'Køkken');
-    label(1150,326,'Trappe'); label(1258,348,'Toiletter');
-    label(100,560,'Demo · fiktiv kontoretage · 40 × 14 m','lbl2');
+    label(612,623,'Opbevaring/plantekasser'); label(870,665,'Mødeøer'); label(386,642,'12m');
+   label(1630,704,'Højbord'); label(1612,801,'Kaffestation');
+    label(376,910,'stueetage','lbl2');
   },
 };
 /*</SITE>*/
